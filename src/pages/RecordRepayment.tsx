@@ -4,6 +4,7 @@ import { ArrowLeft, Check } from 'lucide-react';
 import { calculateFriendBalance, listExpensesForFriend, listFriends, recordRepayment, getExpenseParticipants } from '../lib/db';
 import { formatCurrency, currencySymbol } from '../lib/utils';
 import { Avatar } from '../components/Avatar';
+import { Button } from '../components/ui';
 import { useToast } from '../components/ToastContext';
 import { PaymentMethod } from '../types';
 
@@ -172,13 +173,14 @@ export function RecordRepayment() {
       <input value={reference} onChange={(e) => setReference(e.target.value)} placeholder="Transaction reference (optional)" className="input mb-3" />
       <textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Notes (optional)" rows={2} className="input resize-none mb-6" />
 
-      <button
+      <Button
         onClick={save}
         disabled={amountNum <= 0 || overpaying || (mode === 'specific' && !expenseId)}
-        className="w-full bg-[var(--color-primary)] disabled:opacity-40 text-white font-medium rounded-xl py-3.5"
+        fullWidth
+        size="lg"
       >
         Record Repayment
-      </button>
+      </Button>
     </div>
   );
 }
