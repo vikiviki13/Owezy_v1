@@ -1,57 +1,57 @@
-/* Owezy semantic contrast roles. Keep action surfaces separate from inline text. */
+/* Owezy semantic contrast roles. Names mirror the Figma semantic variables. */
 :root {
-  --color-primary-action: #047857;
-  --color-primary-action-hover: #065f46;
-  --color-primary-action-foreground: #ffffff;
-  --color-primary-text: #047857;
-  --color-primary-text-hover: #065f46;
-  --color-success-foreground: #047857;
-  --color-success-surface: #ecfdf5;
-  --color-warning-foreground: #92400e;
-  --color-warning-surface: #fffbeb;
-  --color-error-foreground: #b91c1c;
-  --color-error-surface: #fef2f2;
-  --color-info-foreground: #075985;
-  --color-info-surface: #f0f9ff;
+  --color-action-primary: #047857;
+  --color-action-primary-hover: #065f46;
+  --color-action-primary-foreground: #ffffff;
+  --color-action-primary-text: #047857;
+  --color-action-primary-text-hover: #065f46;
+  --color-status-success-text: #047857;
+  --color-status-success-surface: #ecfdf5;
+  --color-status-warning-text: #92400e;
+  --color-status-warning-surface: #fffbeb;
+  --color-status-error-text: #b91c1c;
+  --color-status-error-surface: #fef2f2;
+  --color-status-info-text: #075985;
+  --color-status-info-surface: #f0f9ff;
 }
 .dark {
-  --color-primary-action: #047857;
-  --color-primary-action-hover: #065f46;
-  --color-primary-action-foreground: #ffffff;
-  --color-primary-text: #34d399;
-  --color-primary-text-hover: #6ee7b7;
-  --color-success-foreground: #6ee7b7;
-  --color-success-surface: #052e23;
-  --color-warning-foreground: #fbbf24;
-  --color-warning-surface: #422006;
-  --color-error-foreground: #fca5a5;
-  --color-error-surface: #450a0a;
-  --color-info-foreground: #7dd3fc;
-  --color-info-surface: #082f49;
+  --color-action-primary: #047857;
+  --color-action-primary-hover: #065f46;
+  --color-action-primary-foreground: #ffffff;
+  --color-action-primary-text: #34d399;
+  --color-action-primary-text-hover: #6ee7b7;
+  --color-status-success-text: #6ee7b7;
+  --color-status-success-surface: #052e23;
+  --color-status-warning-text: #fbbf24;
+  --color-status-warning-surface: #422006;
+  --color-status-error-text: #fca5a5;
+  --color-status-error-surface: #450a0a;
+  --color-status-info-text: #7dd3fc;
+  --color-status-info-surface: #082f49;
 }
 
 /* High-emphasis mobile action uses the same accessible action role as desktop. */
 .premium-fab {
-  background: var(--color-primary-action) !important;
-  color: var(--color-primary-action-foreground) !important;
+  background: var(--color-action-primary) !important;
+  color: var(--color-action-primary-foreground) !important;
 }
 .premium-fab:hover {
-  background: var(--color-primary-action-hover) !important;
+  background: var(--color-action-primary-hover) !important;
 }
 .premium-fab:focus-visible {
-  outline: 3px solid var(--color-primary-text);
+  outline: 3px solid var(--color-action-primary-text);
   outline-offset: 3px;
 }
 
 /* Semantic status surfaces must use their paired foreground token. */
-.text-semantic-success { color: var(--color-success-foreground); }
-.text-semantic-warning { color: var(--color-warning-foreground); }
-.text-semantic-error { color: var(--color-error-foreground); }
-.text-semantic-info { color: var(--color-info-foreground); }
-.bg-semantic-success { background: var(--color-success-surface); }
-.bg-semantic-warning { background: var(--color-warning-surface); }
-.bg-semantic-error { background: var(--color-error-surface); }
-.bg-semantic-info { background: var(--color-info-surface); }
+.text-semantic-success { color: var(--color-status-success-text); }
+.text-semantic-warning { color: var(--color-status-warning-text); }
+.text-semantic-error { color: var(--color-status-error-text); }
+.text-semantic-info { color: var(--color-status-info-text); }
+.bg-semantic-success { background: var(--color-status-success-surface); }
+.bg-semantic-warning { background: var(--color-status-warning-surface); }
+.bg-semantic-error { background: var(--color-status-error-surface); }
+.bg-semantic-info { background: var(--color-status-info-surface); }
 
 @media (prefers-reduced-motion: reduce) {
   .premium-fab,
