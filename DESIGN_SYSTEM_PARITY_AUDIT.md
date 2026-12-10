@@ -106,7 +106,7 @@ Still required before a production-ready claim:
 - Run screen-reader tests, touch-target checks and long-label/overflow checks in both themes.
 - Run `npm run lint`, `npm run build`, and `npm test`, then perform browser interaction and visual regression checks.
 
-The GitHub connector does not provide a local Node runtime. A GitHub Actions quality workflow was added to run `npm ci`, lint, build and tests. An earlier run completed its install, lint, build and test steps successfully but was canceled when newer commits superseded it; the latest branch commit still needs a completed run. Full browser/screen-reader regression has not been executed. A successful Vercel preview build is not a substitute for all of these checks.
+GitHub Actions quality workflow completed successfully on commit `5af334aa97c14e8cd6249dd6634837458a0d576f`: `npm ci`, `npm run lint`, `npm run build`, and `npm test -- --passWithNoTests` all passed. The matching Vercel preview deployment reached `READY`. Full browser interaction, visual regression, keyboard-only route walkthrough, and screen-reader regression have not been executed; deployment success is not a substitute for those checks.
 
 ## 5. Files changed on the audit branch
 
