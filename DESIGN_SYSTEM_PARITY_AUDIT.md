@@ -56,8 +56,8 @@ The repository uses React 19, TypeScript, Vite 8, Tailwind CSS 4, Radix Switch, 
 | Navigation / quick add | `src/components/Shell.tsx` | Shared shell; quick-add now has dialog semantics and keyboard focus management |
 | Switch | `src/components/ui/switch.tsx` | Radix-based implementation exists |
 | Date calendar | `src/components/ExpenseCalendar.tsx` | Calendar exists with accessible date labels and selection semantics |
-| Checkbox / Radio / Select / Segmented control | Existing page-level/native controls | Further shared wrappers and route migration remain |
-| Card / financial summary / ledger row | Existing page-level composition | Figma references exist; reusable code composition remains partial |
+| Checkbox / Radio / Select / Segmented control | `CheckboxField.tsx`, `RadioGroup.tsx`, `SelectField.tsx`, `SegmentedControl.tsx` | Shared primitives added; route migration remains |
+| Financial summary / ledger row | `FinancialSummaryCard.tsx`, `LedgerRow.tsx` | Shared primitives added; route migration remains |
 | Finance patterns | AddExpense, RecordRepayment, FriendDetail, ExpenseDetail, Activity and Groups | Workflows exist; not all are extracted into reusable primitives |
 
 The new primitives are exported from `src/components/ui/index.ts`. They establish a reusable base but have not yet been migrated across every existing route. Figma is a design specification and not proof of complete route-level code parity.
@@ -71,7 +71,7 @@ The new primitives are exported from `src/components/ui/index.ts`. They establis
 4. Toast notifications use a polite notification region and status semantics.
 5. ExpenseCalendar day controls expose a full date label, selected state and current-date state.
 6. Shell quick-add now uses dialog semantics, an accessible title and description, Escape handling, focus containment and focus restoration.
-7. Shared Button, TextField, StatusMessage and Skeleton primitives provide accessible defaults.
+7. Shared Button, TextField, SelectField, CheckboxField, RadioGroup, SegmentedControl, StatusMessage, Skeleton, FinancialSummaryCard and LedgerRow primitives provide accessible defaults.
 8. Primary action surfaces, primary text, and semantic status foreground/surface roles are separated.
 
 ### Verified contrast ratios for the updated semantic roles
@@ -100,13 +100,13 @@ These ratios apply to the listed token pairs; they do not certify every componen
 Still required before a production-ready claim:
 - Migrate existing route-level primary buttons and inline fields to the shared primitives where behavior is compatible.
 - Extract reusable checkbox, radio, select, segmented-control, card, financial summary and ledger-row components.
-- Continue converting static Advanced and Finance Figma component interiors to robust auto-layout and token bindings.
+- Continue converting remaining static Advanced and Finance Figma component interiors to robust auto-layout and token bindings. The 62 Advanced component variants now have readable surface bindings; other non-auto-layout areas still need structural work.
 - Expand responsive Figma coverage for the remaining component families and composed product screens.
 - Run keyboard-only walkthroughs across all routes and dialogs; verify all icon-only controls and heading hierarchy.
 - Run screen-reader tests, touch-target checks and long-label/overflow checks in both themes.
 - Run `npm run lint`, `npm run build`, and `npm test`, then perform browser interaction and visual regression checks.
 
-The GitHub connector does not provide a local Node runtime. The above commands and full browser/screen-reader regression have not been executed in this session. A successful deployment, if one is produced, is not a substitute for all of these checks.
+The GitHub connector does not provide a local Node runtime. A GitHub Actions quality workflow was added to run `npm ci`, lint, build and tests. An earlier run completed its install, lint, build and test steps successfully but was canceled when newer commits superseded it; the latest branch commit still needs a completed run. Full browser/screen-reader regression has not been executed. A successful Vercel preview build is not a substitute for all of these checks.
 
 ## 5. Files changed on the audit branch
 
@@ -117,7 +117,9 @@ The GitHub connector does not provide a local Node runtime. The above commands a
 - `src/components/BottomSheet.tsx`: dialog focus management.
 - `src/components/Toast.tsx`: accessible status announcements.
 - `src/components/ExpenseCalendar.tsx`: accessible date labels and selection semantics.
-- `src/components/ui/Button.tsx`, `TextField.tsx`, `StatusMessage.tsx`, `Skeleton.tsx`, and `index.ts`: reusable UI primitives and exports.
+- `src/components/ui/`: reusable Button, TextField, SelectField, CheckboxField, RadioGroup, SegmentedControl, StatusMessage, Skeleton, FinancialSummaryCard and LedgerRow primitives with a barrel export.
+- `UI_PRIMITIVES_USAGE.md`: shared API examples, token contracts and migration guidance.
+- `.github/workflows/quality.yml`: locked-dependency lint, build and test workflow.
 - `DESIGN_SYSTEM_PARITY_AUDIT.md`: this inventory and readiness record.
 
 The branch remains separate from `main`; no changes have been merged.
@@ -126,4 +128,4 @@ The branch remains separate from `main`; no changes have been merged.
 
 **Status: NOT YET PRODUCTION-READY.**
 
-The design library, semantic tokens and shared code primitives have been expanded substantially. Final readiness depends on route migration, remaining component extraction, and successful runtime, visual and assistive-technology verification.
+The design library, semantic tokens and shared code primitives have been expanded substantially. Final readiness depends on route migration, remaining component extraction, a completed quality workflow, and visual and assistive-technology verification.
