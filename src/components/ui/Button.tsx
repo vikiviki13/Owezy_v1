@@ -17,7 +17,7 @@ const variants: Record<ButtonVariant, string> = {
   primary: 'bg-[var(--color-action-primary)] text-[var(--color-action-primary-foreground)] hover:bg-[var(--color-action-primary-hover)] border border-transparent shadow-sm',
   secondary: 'bg-[var(--color-surface)] text-[var(--color-text-primary)] border border-[var(--color-border)] hover:bg-[var(--color-surface-secondary)]',
   ghost: 'bg-transparent text-[var(--color-text-primary)] border border-transparent hover:bg-[var(--color-surface-secondary)]',
-  danger: 'bg-[var(--color-status-error-text)] text-white border border-transparent hover:brightness-95',
+  danger: 'bg-[var(--color-action-danger)] text-[var(--color-action-danger-foreground)] border border-transparent hover:brightness-95',
 };
 
 const sizes: Record<ButtonSize, string> = {
