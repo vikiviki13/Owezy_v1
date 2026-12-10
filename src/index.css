@@ -13,7 +13,7 @@
   --color-border: #e7e3d8;
   --color-text-primary: #1c1917;
   --color-text-secondary: #57534e;
-  --color-text-muted: #a8a29e;
+  --color-text-muted: #6b6560;
   --color-success: #059669;
   --color-warning: #d97706;
   --color-error: #dc2626;
@@ -30,7 +30,7 @@
   --color-border: #34302a;
   --color-text-primary: #f5f4f0;
   --color-text-secondary: #b8b3a8;
-  --color-text-muted: #756e63;
+  --color-text-muted: #a8a29e;
 }
 
 html, body, #root {
