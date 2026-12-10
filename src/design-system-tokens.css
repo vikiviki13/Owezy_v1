@@ -13,6 +13,10 @@
   --color-status-error-surface: #fef2f2;
   --color-status-info-text: #075985;
   --color-status-info-surface: #f0f9ff;
+  --color-success: #047857;
+  --color-warning: #92400e;
+  --color-error: #b91c1c;
+  --color-info: #075985;
 }
 .dark {
   --color-action-primary: #047857;
@@ -28,6 +32,10 @@
   --color-status-error-surface: #450a0a;
   --color-status-info-text: #7dd3fc;
   --color-status-info-surface: #082f49;
+  --color-success: #6ee7b7;
+  --color-warning: #fbbf24;
+  --color-error: #fca5a5;
+  --color-info: #7dd3fc;
 }
 
 /* High-emphasis mobile action uses the same accessible action role as desktop. */
