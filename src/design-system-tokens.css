@@ -1,0 +1,59 @@
+/* Owezy semantic contrast roles. Keep action surfaces separate from inline text. */
+:root {
+  --color-primary-action: #047857;
+  --color-primary-action-hover: #065f46;
+  --color-primary-action-foreground: #ffffff;
+  --color-primary-text: #047857;
+  --color-primary-text-hover: #065f46;
+  --color-success-foreground: #047857;
+  --color-success-surface: #ecfdf5;
+  --color-warning-foreground: #92400e;
+  --color-warning-surface: #fffbeb;
+  --color-error-foreground: #b91c1c;
+  --color-error-surface: #fef2f2;
+  --color-info-foreground: #075985;
+  --color-info-surface: #f0f9ff;
+}
+.dark {
+  --color-primary-action: #047857;
+  --color-primary-action-hover: #065f46;
+  --color-primary-action-foreground: #ffffff;
+  --color-primary-text: #34d399;
+  --color-primary-text-hover: #6ee7b7;
+  --color-success-foreground: #6ee7b7;
+  --color-success-surface: #052e23;
+  --color-warning-foreground: #fbbf24;
+  --color-warning-surface: #422006;
+  --color-error-foreground: #fca5a5;
+  --color-error-surface: #450a0a;
+  --color-info-foreground: #7dd3fc;
+  --color-info-surface: #082f49;
+}
+
+/* High-emphasis mobile action uses the same accessible action role as desktop. */
+.premium-fab {
+  background: var(--color-primary-action) !important;
+  color: var(--color-primary-action-foreground) !important;
+}
+.premium-fab:hover {
+  background: var(--color-primary-action-hover) !important;
+}
+.premium-fab:focus-visible {
+  outline: 3px solid var(--color-primary-text);
+  outline-offset: 3px;
+}
+
+/* Semantic status surfaces must use their paired foreground token. */
+.text-semantic-success { color: var(--color-success-foreground); }
+.text-semantic-warning { color: var(--color-warning-foreground); }
+.text-semantic-error { color: var(--color-error-foreground); }
+.text-semantic-info { color: var(--color-info-foreground); }
+.bg-semantic-success { background: var(--color-success-surface); }
+.bg-semantic-warning { background: var(--color-warning-surface); }
+.bg-semantic-error { background: var(--color-error-surface); }
+.bg-semantic-info { background: var(--color-info-surface); }
+
+@media (prefers-reduced-motion: reduce) {
+  .premium-fab,
+  .premium-fab svg { transition: none !important; }
+}
