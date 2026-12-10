@@ -106,7 +106,7 @@ Still required before a production-ready claim:
 - Run screen-reader tests, touch-target checks and long-label/overflow checks in both themes.
 - Run `npm run lint`, `npm run build`, and `npm test`, then perform browser interaction and visual regression checks.
 
-GitHub Actions quality workflow completed successfully on commit `5af334aa97c14e8cd6249dd6634837458a0d576f`: `npm ci`, `npm run lint`, `npm run build`, and `npm test -- --passWithNoTests` all passed. The matching Vercel preview deployment reached `READY`. Full browser interaction, visual regression, keyboard-only route walkthrough, and screen-reader regression have not been executed; deployment success is not a substitute for those checks.
+GitHub Actions quality workflow completed successfully on code commit `86ae9d5a2e305bc617ffb0223e37e61fa7010bc7`: `npm ci`, `npm run lint`, `npm run build`, and `npm test -- --passWithNoTests` all passed. Vitest ran 16 test files and 99 tests; all passed. The matching Vercel preview deployment reached `READY`. `npm ci` reported 19 dependency audit findings (1 low, 11 moderate, 6 high and 1 critical); these have not been remediated and require a separate dependency/security review before production sign-off. Lint reported one existing memoization warning in `src/pages/settings/SecurityPages.tsx`, and Vite reported a bundle chunk above 500 kB. Full browser interaction, visual regression, keyboard-only route walkthrough, and screen-reader regression have not been executed; deployment success is not a substitute for those checks.
 
 ## 5. Files changed on the audit branch
 
