@@ -5,6 +5,8 @@
   --color-action-primary-foreground: #ffffff;
   --color-action-primary-text: #047857;
   --color-action-primary-text-hover: #065f46;
+  --color-action-danger: #b91c1c;
+  --color-action-danger-foreground: #ffffff;
   --color-status-success-text: #047857;
   --color-status-success-surface: #ecfdf5;
   --color-status-warning-text: #92400e;
@@ -28,6 +30,8 @@
   --color-action-primary-foreground: #ffffff;
   --color-action-primary-text: #34d399;
   --color-action-primary-text-hover: #6ee7b7;
+  --color-action-danger: #b91c1c;
+  --color-action-danger-foreground: #ffffff;
   --color-status-success-text: #6ee7b7;
   --color-status-success-surface: #052e23;
   --color-status-warning-text: #fbbf24;
