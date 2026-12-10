@@ -4,7 +4,7 @@ import { ArrowLeft, Check } from 'lucide-react';
 import { calculateFriendBalance, listExpensesForFriend, listFriends, recordRepayment, getExpenseParticipants } from '../lib/db';
 import { formatCurrency, currencySymbol } from '../lib/utils';
 import { Avatar } from '../components/Avatar';
-import { Button } from '../components/ui';
+import { Button, TextField } from '../components/ui';
 import { useToast } from '../components/ToastContext';
 import { PaymentMethod } from '../types';
 
@@ -103,16 +103,16 @@ export function RecordRepayment() {
         <button onClick={() => { setDirection('to_friend'); setMode('general'); }} className={`flex-1 rounded-xl py-2 text-sm font-medium ${direction === 'to_friend' ? 'bg-[var(--color-primary)] text-white' : 'bg-[var(--color-surface-secondary)] text-[var(--color-text-secondary)]'}`}>Paid to friend</button>
       </div>
 
-      <p className="text-sm text-[var(--color-text-secondary)] mb-2">{direction === 'to_friend' ? 'Amount paid' : 'Amount received'}</p>
-      <div className="flex items-center gap-1 mb-2">
-        <span className="text-3xl font-bold text-[var(--color-text-muted)]">{currencySymbol()}</span>
-        <input
+      <div className="mb-2">
+        <TextField
+          label={direction === 'to_friend' ? 'Amount paid' : 'Amount received'}
           autoFocus
           value={amount}
           onChange={(e) => setAmount(e.target.value.replace(/[^0-9.]/g, ''))}
           placeholder="0"
           inputMode="decimal"
-          className="text-4xl font-extrabold bg-transparent outline-none w-full amount-tabular"
+          leadingAdornment={<span className="text-3xl font-bold text-[var(--color-text-muted)]">{currencySymbol()}</span>}
+          className="text-4xl font-extrabold amount-tabular"
         />
       </div>
       {maxAmount > 0 && (
@@ -170,7 +170,7 @@ export function RecordRepayment() {
         </div>
       )}
 
-      <input value={reference} onChange={(e) => setReference(e.target.value)} placeholder="Transaction reference (optional)" className="input mb-3" />
+      <div className="mb-3"><TextField label="Transaction reference (optional)" value={reference} onChange={(e) => setReference(e.target.value)} placeholder="e.g. UPI reference" /></div>
       <textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Notes (optional)" rows={2} className="input resize-none mb-6" />
 
       <Button
