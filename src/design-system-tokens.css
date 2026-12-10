@@ -17,6 +17,10 @@
   --color-warning: #92400e;
   --color-error: #b91c1c;
   --color-info: #075985;
+  --color-status-success: var(--color-status-success-text);
+  --color-status-warning: var(--color-status-warning-text);
+  --color-status-error: var(--color-status-error-text);
+  --color-status-info: var(--color-status-info-text);
 }
 .dark {
   --color-action-primary: #047857;
@@ -36,6 +40,10 @@
   --color-warning: #fbbf24;
   --color-error: #fca5a5;
   --color-info: #7dd3fc;
+  --color-status-success: var(--color-status-success-text);
+  --color-status-warning: var(--color-status-warning-text);
+  --color-status-error: var(--color-status-error-text);
+  --color-status-info: var(--color-status-info-text);
 }
 
 /* High-emphasis mobile action uses the same accessible action role as desktop. */
@@ -50,6 +58,13 @@
   outline: 3px solid var(--color-action-primary-text);
   outline-offset: 3px;
 }
+
+/* Legacy primary utilities now resolve to the dedicated contrast-safe roles. */
+[class~="bg-[var(--color-primary)]"] { background-color: var(--color-action-primary) !important; }
+[class~="hover:bg-[var(--color-primary-hover)]"]:hover { background-color: var(--color-action-primary-hover) !important; }
+[class~="text-[var(--color-primary)]"] { color: var(--color-action-primary-text) !important; }
+[class~="border-[var(--color-primary)]"] { border-color: var(--color-action-primary-text) !important; }
+[class~="ring-[var(--color-primary)]"] { --tw-ring-color: var(--color-action-primary-text) !important; }
 
 /* Semantic status surfaces must use their paired foreground token. */
 .text-semantic-success { color: var(--color-status-success-text); }
