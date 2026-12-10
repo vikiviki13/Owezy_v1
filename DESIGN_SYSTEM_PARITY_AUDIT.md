@@ -15,7 +15,7 @@ The inventory below was rechecked against the current Figma pages and component-
 | Pages | 12 |
 | Component sets | 71 |
 | Variants | 225 |
-| Variables | 70 |
+| Variables | 72 |
 | Inter text styles | 12 |
 | Effect styles | 3 |
 
@@ -29,7 +29,7 @@ The original 62 component sets / 188 variants remain, with the following additio
 - Guidelines now document state contracts, responsive behavior, empty states, loading placeholders, accessibility and release acceptance.
 
 ### Foundations and tokens
-- 70 variables across Owezy primitive, semantic color, spacing, radius and typography collections.
+- 72 variables across Owezy primitive, semantic color, spacing, radius and typography collections, including dedicated destructive-action foreground/background roles.
 - 12 Inter text styles.
 - 3 effect styles.
 - Semantic action foreground and status text/surface variables have been synchronized with the code token names and light/dark values.
@@ -54,6 +54,7 @@ The repository uses React 19, TypeScript, Vite 8, Tailwind CSS 4, Radix Switch, 
 | Toast | `src/components/Toast.tsx` | Shared provider with live status semantics |
 | Bottom sheet | `src/components/BottomSheet.tsx` | Shared dialog with focus containment and restoration |
 | Navigation / quick add | `src/components/Shell.tsx` | Shared shell; quick-add now has dialog semantics and keyboard focus management |
+| Expense entry / repayment forms | `src/pages/AddExpense.tsx`, `src/pages/RecordRepayment.tsx` | Shared Button and TextField adopted for primary submission and core amount/name/reference inputs |
 | Switch | `src/components/ui/switch.tsx` | Radix-based implementation exists |
 | Date calendar | `src/components/ExpenseCalendar.tsx` | Calendar exists with accessible date labels and selection semantics |
 | Checkbox / Radio / Select / Segmented control | `CheckboxField.tsx`, `RadioGroup.tsx`, `SelectField.tsx`, `SegmentedControl.tsx` | Shared primitives added; route migration remains |
@@ -66,13 +67,14 @@ The new primitives are exported from `src/components/ui/index.ts`. They establis
 
 ### Implemented on the audit branch
 1. Muted text contrast improved in light and dark themes.
-2. Keyboard focus outlines use an opaque theme token.
-3. BottomSheet now moves focus into the dialog, contains Tab / Shift+Tab, closes on Escape, and restores focus to the trigger.
-4. Toast notifications use a polite notification region and status semantics.
-5. ExpenseCalendar day controls expose a full date label, selected state and current-date state.
-6. Shell quick-add now uses dialog semantics, an accessible title and description, Escape handling, focus containment and focus restoration.
-7. Shared Button, TextField, SelectField, CheckboxField, RadioGroup, SegmentedControl, StatusMessage, Skeleton, FinancialSummaryCard and LedgerRow primitives provide accessible defaults.
-8. Primary action surfaces, primary text, and semantic status foreground/surface roles are separated.
+2. Primary and destructive action surfaces now use dedicated high-contrast foreground/background pairs in both themes.
+3. Keyboard focus outlines use an opaque theme token.
+4. BottomSheet now moves focus into the dialog, contains Tab / Shift+Tab, closes on Escape, and restores focus to the trigger.
+5. Toast notifications use a polite notification region and status semantics.
+6. ExpenseCalendar day controls expose a full date label, selected state and current-date state.
+7. Shell quick-add now uses dialog semantics, an accessible title and description, Escape handling, focus containment and focus restoration.
+8. Shared Button, TextField, SelectField, CheckboxField, RadioGroup, SegmentedControl, StatusMessage, Skeleton, FinancialSummaryCard and LedgerRow primitives provide accessible defaults.
+9. Primary action surfaces, destructive action surfaces, primary text, and semantic status foreground/surface roles are separated.
 
 ### Verified contrast ratios for the updated semantic roles
 
@@ -114,6 +116,7 @@ GitHub Actions quality workflow completed successfully on code commit `86ae9d5a2
 - `src/design-system-tokens.css`: action/status semantic contrast roles and reduced-motion handling for the FAB.
 - `src/main.tsx`: loads the semantic token layer after the base theme.
 - `src/components/Shell.tsx`: keyboard-accessible quick-add dialog and contrast-safe primary actions.
+- `src/pages/AddExpense.tsx` and `src/pages/RecordRepayment.tsx`: shared Button and TextField adoption for the primary save actions and core inputs.
 - `src/components/BottomSheet.tsx`: dialog focus management.
 - `src/components/Toast.tsx`: accessible status announcements.
 - `src/components/ExpenseCalendar.tsx`: accessible date labels and selection semantics.
