@@ -12,6 +12,7 @@ import { buildExpenseWhatsAppMessage, expenseDateError, expenseDateLabel, shiftI
 import { shareToWhatsApp } from '../lib/share';
 import { BottomSheet } from '../components/BottomSheet';
 import { ExpenseCalendar } from '../components/ExpenseCalendar';
+import { Button } from '../components/ui';
 
 const CATEGORIES: { key: ExpenseCategory; icon: React.ReactNode }[] = [
   { key: 'Food', icon: <Utensils size={16} /> },
@@ -544,9 +545,9 @@ export function AddExpense() {
             {expenseDateLabel(date)} · Paid by you · {formatCurrency(totalNum)} total
           </div>
 
-          <button onClick={save} disabled={!canSave} className="w-full bg-[var(--color-primary)] disabled:opacity-40 text-white font-medium rounded-xl py-3.5">
+          <Button onClick={save} disabled={!canSave} fullWidth size="lg">
             Add Expense
-          </button>
+          </Button>
         </div>
       )}
 
