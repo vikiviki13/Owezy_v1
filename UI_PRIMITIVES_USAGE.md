@@ -116,10 +116,11 @@ Semantic CSS roles are defined in `src/design-system-tokens.css` and mirror the 
 
 - Action surfaces: `--color-action-primary`, `--color-action-primary-hover`, `--color-action-primary-foreground`.
 - Inline action text: `--color-action-primary-text`.
+- Destructive actions: `--color-action-danger` and `--color-action-danger-foreground`.
 - Status foregrounds: `--color-status-{success|warning|error|info}-text`.
 - Status surfaces: `--color-status-{success|warning|error|info}-surface`.
 
-Use the foreground token with its paired surface/action token. Do not use the bright dark-mode text token as a filled button background. Recheck contrast whenever a token or surface changes.
+Use the foreground token with its paired surface/action token. Destructive buttons use the dedicated dark-red action pair in both themes. Do not use the bright dark-mode text token as a filled button background. Recheck contrast whenever a token or surface changes.
 
 ## Adoption
 
