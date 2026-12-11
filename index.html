@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
     <meta name="theme-color" content="#059669" />
     <meta name="description" content="Track what friends owe you. You Pay, We Remember." />
-    <link rel="icon" type="image/png" href="/icons/icon-192.png" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/icons/icon-192.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -90,24 +90,8 @@
         background: #18181b;
         box-shadow: 0 16px 40px -6px rgba(16, 185, 129, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.1);
       }
-      .boot-logo-img {
-        width: 100%;
-        height: 100%;
-        object-fit: contain;
-        display: block;
-        transform: scale(1.02);
-      }
-      .boot-sheen {
-        position: absolute;
-        top: -50%;
-        left: -120%;
-        width: 100%;
-        height: 200%;
-        background: linear-gradient(60deg, transparent 20%, rgba(255, 255, 255, 0.35) 50%, transparent 80%);
-        transform: rotate(25deg);
-        animation: boot-shine 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-        pointer-events: none;
-      }
+      .boot-logo-icon { color: #047857; display: block; }
+      html.dark .boot-logo-icon { color: #34d399; }
 
       .boot-brand-block {
         display: flex;
@@ -252,8 +236,12 @@
         <div class="boot-ring-wave boot-ring-1"></div>
         <div class="boot-ring-wave boot-ring-2"></div>
         <div class="boot-logo-card">
-          <img src="/icons/icon-512.png" alt="Owezy Logo" width="84" height="84" class="boot-logo-img" />
-          <span class="boot-sheen"></span>
+          <svg class="boot-logo-icon" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 8V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-2" />
+            <path d="M2 8h18" />
+            <path d="M18 12h.01" />
+            <path d="M22 12v4h-4a2 2 0 0 1 0-4h4Z" />
+          </svg>
         </div>
       </div>
       <div class="boot-brand-block">
