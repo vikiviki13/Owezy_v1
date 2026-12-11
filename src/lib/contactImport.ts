@@ -1,3 +1,5 @@
+import { Capacitor } from '@capacitor/core';
+import { Contacts } from '@capacitor/contacts';
 import type { Friend } from '../types';
 import { uid } from './utils';
 
@@ -41,7 +43,7 @@ export interface ContactReviewItem {
   rawPhone?: string;
 }
 
-interface DeviceContactInfo {
+export interface DeviceContactInfo {
   name?: string[];
   tel?: string[];
   email?: string[];
@@ -50,6 +52,27 @@ interface DeviceContactInfo {
 interface ContactsManagerLike {
   getProperties?: () => Promise<string[]>;
   select: (properties: string[], options?: { multiple?: boolean }) => Promise<DeviceContactInfo[]>;
+}
+
+export interface NativeContactRecord {
+  displayName?: string;
+  nickname?: string;
+  name?: { formatted?: string; givenName?: string; middleName?: string; familyName?: string };
+  phoneNumbers?: Array<{ value?: string }>;
+  emails?: Array<{ value?: string }>;
+}
+
+export function mapNativeContactRecords(contacts: NativeContactRecord[]): DeviceContactInfo[] {
+  return contacts.map((contact) => {
+    const structuredName = [contact.name?.givenName, contact.name?.middleName, contact.name?.familyName]
+      .filter((part): part is string => Boolean(part?.trim())).join(' ');
+    const name = contact.name?.formatted?.trim() || contact.displayName?.trim() || structuredName || contact.nickname?.trim() || '';
+    return {
+      name: name ? [name] : [],
+      tel: (contact.phoneNumbers || []).map((phone) => phone.value?.trim() || '').filter(Boolean),
+      email: (contact.emails || []).map((email) => email.value?.trim() || '').filter(Boolean),
+    };
+  }).filter((contact) => Boolean(contact.name?.[0]) || Boolean(contact.tel?.length));
 }
 
 declare global {
@@ -96,17 +119,33 @@ export function isContactPickerSupported() {
 }
 
 export async function pickDeviceContacts(): Promise<DeviceContactInfo[]> {
-  if (!isContactPickerSupported() || !navigator.contacts) {
-    throw new Error('Contact selection is not available in this browser. Try Chrome on an Android device, or add a friend manually.');
+  // Capacitor WebViews do not expose the browser Contact Picker API.
+  // Use the native Contacts plugin on installed Android/iOS builds.
+  if (Capacitor.isNativePlatform()) {
+    try {
+      const result = await Contacts.find({
+        fields: ['*'],
+        desiredFields: ['displayName', 'name', 'nickname', 'phoneNumbers', 'emails'],
+        multiple: true,
+        hasPhoneNumber: true,
+      });
+      return mapNativeContactRecords(result.contacts);
+    } catch (caught) {
+      const code = (caught as { code?: string } | null)?.code;
+      if (code === 'OS-PLUG-CONT-0020') throw new Error('Contact permission was denied. Allow Owezy to access contacts in your device settings and try again.');
+      if (code === 'OS-PLUG-CONT-0006') return [];
+      throw new Error(caught instanceof Error ? caught.message : 'Contacts could not be loaded. Check permission and try again.');
+    }
   }
 
-  const supported = navigator.contacts.getProperties
-    ? await navigator.contacts.getProperties()
-    : ['name', 'tel', 'email'];
-  const properties = ['name', 'tel', 'email'].filter((property) => supported.includes(property));
-  if (!properties.includes('tel')) {
-    throw new Error('This contact picker cannot share phone numbers. Add the friend manually instead.');
+  // Keep the browser Contact Picker API for supported mobile browsers.
+  if (!isContactPickerSupported() || !navigator.contacts) {
+    throw new Error('Contact import is available in the Owezy mobile app or a supported Android browser. You can also add a friend manually.');
   }
+
+  const supported = navigator.contacts.getProperties ? await navigator.contacts.getProperties() : ['name', 'tel', 'email'];
+  const properties = ['name', 'tel', 'email'].filter((property) => supported.includes(property));
+  if (!properties.includes('tel')) throw new Error('This contact picker cannot share phone numbers. Add the friend manually instead.');
 
   try {
     return await navigator.contacts.select(properties, { multiple: true });
