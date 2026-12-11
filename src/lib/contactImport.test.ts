@@ -46,15 +46,15 @@ describe('native contact mapping', () => {
     const contacts = mapNativeContactRecords([
       {
         displayName: 'Arun Kumar',
-        name: { givenName: 'Arun', familyName: 'Kumar' },
-        phoneNumbers: [{ value: '+91 98765 43210' }, { value: '99887 66554' }],
-        emails: [{ value: 'arun@example.com' }],
+        name: { display: 'Arun Kumar', given: 'Arun', family: 'Kumar' },
+        phones: [{ number: '+91 98765 43210' }, { number: '99887 66554' }],
+        emails: [{ address: 'arun@example.com' }],
       },
       {
-        name: { givenName: 'Meena', middleName: 'R', familyName: 'Devi' },
-        phoneNumbers: [{ value: '91234 56789' }],
+        name: { given: 'Meena', middle: 'R', family: 'Devi' },
+        phones: [{ number: '91234 56789' }],
       },
-      { displayName: 'No phone contact', phoneNumbers: [] },
+      { displayName: 'No phone contact', phones: [] },
     ]);
 
     expect(contacts).toEqual([
@@ -70,7 +70,7 @@ describe('native contact mapping', () => {
   it('can create an import draft from a native contact record', () => {
     const [contact] = mapNativeContactRecords([{
       displayName: 'Arun Kumar',
-      phoneNumbers: [{ value: '98765 43210' }],
+      phones: [{ number: '98765 43210' }],
     }]);
     const draft = createContactImportDraft([contact], 'friends', 'user-1');
 
