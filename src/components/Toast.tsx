@@ -29,13 +29,14 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={show}>
       {children}
-      <div className="fixed bottom-24 left-0 right-0 z-[100] flex flex-col items-center gap-2 px-4 pointer-events-none">
+      <div role="region" aria-label="Notifications" className="fixed bottom-24 left-0 right-0 z-[100] flex flex-col items-center gap-2 px-4 pointer-events-none">
         {toasts.map((t) => (
           <div
             key={t.id}
+            role="status"
             className="flex items-center gap-2 bg-[#1c1917] text-white text-sm font-medium px-4 py-3 rounded-2xl shadow-lg max-w-sm w-full sm:w-auto animate-sheet-up"
           >
-            <CheckCircle2 size={16} className="text-[var(--color-primary)] shrink-0" />
+            <CheckCircle2 size={16} aria-hidden="true" className="text-[var(--color-primary-text)] shrink-0" />
             {t.message}
           </div>
         ))}

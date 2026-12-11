@@ -12,6 +12,7 @@ import { buildExpenseWhatsAppMessage, expenseDateError, expenseDateLabel, shiftI
 import { shareToWhatsApp } from '../lib/share';
 import { BottomSheet } from '../components/BottomSheet';
 import { ExpenseCalendar } from '../components/ExpenseCalendar';
+import { Button, TextField } from '../components/ui';
 
 const CATEGORIES: { key: ExpenseCategory; icon: React.ReactNode }[] = [
   { key: 'Food', icon: <Utensils size={16} /> },
@@ -362,28 +363,27 @@ export function AddExpense() {
 
       {step === 2 && (
         <div>
-          <p className="text-sm text-[var(--color-text-secondary)] mb-2">Total bill amount</p>
-          <div className="flex items-center gap-1 mb-5">
-            <span className="text-3xl font-bold text-[var(--color-text-muted)]">{currencySymbol()}</span>
-            <input
+          <div className="mb-5">
+            <TextField
+              label="Total bill amount"
               autoFocus
               value={total}
               onChange={(e) => setTotal(e.target.value.replace(/[^0-9.]/g, ''))}
               placeholder="0"
               inputMode="decimal"
-              className="text-4xl font-extrabold bg-transparent outline-none w-full amount-tabular"
+              leadingAdornment={<span className="text-3xl font-bold text-[var(--color-text-muted)]">{currencySymbol()}</span>}
+              className="text-4xl font-extrabold amount-tabular"
             />
           </div>
 
-          <label className="block mb-4">
-            <span className="text-sm font-medium text-[var(--color-text-secondary)]">Expense Name</span>
-            <input
+          <div className="mb-4">
+            <TextField
+              label="Expense Name"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. Barbeque Nation, Taj Hotel, PVR"
-              className="input mt-2"
             />
-          </label>
+          </div>
 
           <p className="text-sm text-[var(--color-text-secondary)] mb-2">What was it for?</p>
           <div className="grid grid-cols-3 gap-2 mb-4">
@@ -399,15 +399,14 @@ export function AddExpense() {
             ))}
           </div>
 
-          <label className="block mb-4">
-            <span className="text-sm font-medium text-[var(--color-text-secondary)]">Purpose / Reason</span>
-            <input
+          <div className="mb-4">
+            <TextField
+              label="Purpose / Reason"
               value={purpose}
               onChange={(e) => setPurpose(e.target.value)}
               placeholder="e.g. Team lunch, monthly rent, personal dinner"
-              className="input mt-2"
             />
-          </label>
+          </div>
 
           {audience === 'friends' && <div className="rounded-xl bg-[var(--color-primary-soft)] p-3 mb-4 text-sm text-[var(--color-text-secondary)]">
             Your share is always included in this expense. Add friends only when the bill was shared.
@@ -544,9 +543,9 @@ export function AddExpense() {
             {expenseDateLabel(date)} · Paid by you · {formatCurrency(totalNum)} total
           </div>
 
-          <button onClick={save} disabled={!canSave} className="w-full bg-[var(--color-primary)] disabled:opacity-40 text-white font-medium rounded-xl py-3.5">
+          <Button onClick={save} disabled={!canSave} fullWidth size="lg">
             Add Expense
-          </button>
+          </Button>
         </div>
       )}
 

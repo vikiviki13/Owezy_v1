@@ -76,6 +76,9 @@ export function ExpenseCalendar({
               key={date}
               type="button"
               disabled={disabled}
+              aria-label={new Date(date + 'T12:00:00').toLocaleDateString('en', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
+              aria-pressed={isSelected}
+              aria-current={date === today ? 'date' : undefined}
               onClick={() => onSelect(date)}
               className={`aspect-square rounded-full text-sm grid place-items-center transition-colors
                 ${isSelected ? 'bg-[var(--color-primary)] text-white font-semibold'

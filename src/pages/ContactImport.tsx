@@ -132,7 +132,10 @@ export function ContactImport({ initialDraft }: { initialDraft?: ContactImportDr
     setPickerError('');
     try {
       const contacts = await pickDeviceContacts();
-      if (!contacts.length) return;
+      if (!contacts.length) {
+        setPickerError('No contacts with phone numbers were found. You can add a friend manually.');
+        return;
+      }
       const next = createContactImportDraft(contacts, origin, userId, expenseBaseIds);
       setDraft((current) => ({
         ...next,
