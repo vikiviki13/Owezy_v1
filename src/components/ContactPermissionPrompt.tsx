@@ -11,8 +11,8 @@ export function ContactPermissionPrompt({ onAllow, onCancel, onOpenSettings }: C
       <div className="relative w-full max-w-sm rounded-3xl bg-[var(--color-surface)] p-5 shadow-2xl">
         <h2 className="text-lg font-bold">Contact access required</h2>
         <p className="mt-2 text-sm leading-6 text-[var(--color-text-secondary)]">
-          Owezy needs permission to read your contacts to help you add friends quickly.
-          Your contacts are accessed securely through your device and are never uploaded to our servers.
+          Owezy reads your contacts on this device so you can choose people to add as friends.
+          Only the contacts you confirm, and the details needed to create those friend entries, are sent to your Owezy account.
         </p>
         <div className="mt-6 grid grid-cols-2 gap-3">
           <button onClick={onAllow} className="min-h-12 rounded-xl bg-[var(--color-primary)] text-white font-semibold">Allow</button>
