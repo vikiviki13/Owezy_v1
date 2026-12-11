@@ -72,7 +72,7 @@ export function mapNativeContactRecords(contacts: NativeContactRecord[]): Device
       tel: (contact.phones || []).map((phone) => phone.number?.trim() || '').filter(Boolean),
       email: (contact.emails || []).map((email) => email.address?.trim() || '').filter(Boolean),
     };
-  }).filter((contact) => Boolean(contact.name?.[0]) || Boolean(contact.tel?.length));
+  }).filter((contact) => Boolean(contact.tel?.length));
 }
 
 declare global {
