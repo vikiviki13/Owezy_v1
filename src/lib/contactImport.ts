@@ -1,5 +1,5 @@
 import { Capacitor } from '@capacitor/core';
-import { Contacts } from '@capacitor/contacts';
+import { Contacts } from '@capacitor-community/contacts';
 import type { Friend } from '../types';
 import { uid } from './utils';
 
@@ -57,20 +57,20 @@ interface ContactsManagerLike {
 export interface NativeContactRecord {
   displayName?: string;
   nickname?: string;
-  name?: { formatted?: string; givenName?: string; middleName?: string; familyName?: string };
-  phoneNumbers?: Array<{ value?: string }>;
-  emails?: Array<{ value?: string }>;
+  name?: { display?: string | null; given?: string | null; middle?: string | null; family?: string | null };
+  phones?: Array<{ number?: string | null }>;
+  emails?: Array<{ address?: string | null }>;
 }
 
 export function mapNativeContactRecords(contacts: NativeContactRecord[]): DeviceContactInfo[] {
   return contacts.map((contact) => {
-    const structuredName = [contact.name?.givenName, contact.name?.middleName, contact.name?.familyName]
+    const structuredName = [contact.name?.given, contact.name?.middle, contact.name?.family]
       .filter((part): part is string => Boolean(part?.trim())).join(' ');
-    const name = contact.name?.formatted?.trim() || contact.displayName?.trim() || structuredName || contact.nickname?.trim() || '';
+    const name = contact.name?.display?.trim() || contact.displayName?.trim() || structuredName || contact.nickname?.trim() || '';
     return {
       name: name ? [name] : [],
-      tel: (contact.phoneNumbers || []).map((phone) => phone.value?.trim() || '').filter(Boolean),
-      email: (contact.emails || []).map((email) => email.value?.trim() || '').filter(Boolean),
+      tel: (contact.phones || []).map((phone) => phone.number?.trim() || '').filter(Boolean),
+      email: (contact.emails || []).map((email) => email.address?.trim() || '').filter(Boolean),
     };
   }).filter((contact) => Boolean(contact.name?.[0]) || Boolean(contact.tel?.length));
 }
@@ -123,17 +123,21 @@ export async function pickDeviceContacts(): Promise<DeviceContactInfo[]> {
   // Use the native Contacts plugin on installed Android/iOS builds.
   if (Capacitor.isNativePlatform()) {
     try {
-      const result = await Contacts.find({
-        fields: ['*'],
-        desiredFields: ['displayName', 'name', 'nickname', 'phoneNumbers', 'emails'],
-        multiple: true,
-        hasPhoneNumber: true,
+      let permission = await Contacts.checkPermissions();
+      if (permission.contacts !== 'granted' && permission.contacts !== 'limited') {
+        permission = await Contacts.requestPermissions();
+      }
+      if (permission.contacts !== 'granted' && permission.contacts !== 'limited') {
+        throw new Error('Contact permission was not granted. Allow Owezy to access contacts and try again.');
+      }
+
+      const result = await Contacts.getContacts({
+        projection: { name: true, phones: true, emails: true },
       });
       return mapNativeContactRecords(result.contacts);
     } catch (caught) {
       const code = (caught as { code?: string } | null)?.code;
-      if (code === 'OS-PLUG-CONT-0020') throw new Error('Contact permission was denied. Allow Owezy to access contacts in your device settings and try again.');
-      if (code === 'OS-PLUG-CONT-0006') return [];
+      if (code === 'OS-PLUG-CONT-0020' || code === 'OS-PLUG-CONT-0021') throw new Error('Contact permission was denied. Allow Owezy to access contacts in your device settings and try again.');
       throw new Error(caught instanceof Error ? caught.message : 'Contacts could not be loaded. Check permission and try again.');
     }
   }
