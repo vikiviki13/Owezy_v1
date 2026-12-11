@@ -140,47 +140,18 @@ html.privacy-mode body::after {
   width: 5.25rem;
   height: 5.25rem;
   border-radius: 1.5rem;
-  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #ffffff;
-  box-shadow: 0 16px 36px -6px color-mix(in srgb, var(--color-primary) 35%, transparent),
-              0 4px 14px rgba(0, 0, 0, 0.08);
-  animation: splash-pop 540ms cubic-bezier(0.16, 1, 0.3, 1) both,
-             splash-float 3.6s ease-in-out infinite alternate;
+  background: var(--color-primary-soft);
+  border: 1px solid var(--color-border);
+  animation: splash-pop 540ms cubic-bezier(0.16, 1, 0.3, 1) both;
   z-index: 1;
 }
 
-:root.dark .splash-logo-card {
-  background: #18181b;
-  box-shadow: 0 16px 40px -6px color-mix(in srgb, var(--color-primary) 45%, transparent),
-              0 0 0 1px rgba(255, 255, 255, 0.1);
-}
-
-.splash-logo-img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
+.splash-logo-icon {
+  color: var(--color-primary-text);
   display: block;
-  transform: scale(1.02);
-}
-
-.splash-sheen {
-  position: absolute;
-  top: -50%;
-  left: -120%;
-  width: 100%;
-  height: 200%;
-  background: linear-gradient(
-    60deg,
-    transparent 20%,
-    rgba(255, 255, 255, 0.35) 50%,
-    transparent 80%
-  );
-  transform: rotate(25deg);
-  animation: splash-shine 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-  pointer-events: none;
 }
 
 .splash-brand-block {
