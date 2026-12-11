@@ -1,6 +1,6 @@
 import { ReactNode, useEffect, useId, useRef, useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { Home, Users, LayoutGrid, User, BarChart3, Plus, Receipt, HandCoins, X, Share2, type LucideIcon } from 'lucide-react';
+import { Home, Users, LayoutGrid, User, BarChart3, Plus, Receipt, HandCoins, X, Share2, Wallet, type LucideIcon } from 'lucide-react';
 import { usePreferences } from './PreferencesContext';
 import { MAIN_NAV_ORDER, MAIN_NAV_PATHS } from '../lib/navigation';
 import { useSwipeNavigation } from '../hooks/useSwipeNavigation';
@@ -99,9 +99,11 @@ export function Shell({ children }: { children: ReactNode }) {
     <div className="min-h-screen flex bg-[var(--color-bg)]">
       <aside className="hidden md:flex md:flex-col w-72 border-r border-[var(--color-border)] bg-[var(--color-surface)]/80 backdrop-blur-xl px-5 py-7 sticky top-0 h-screen select-none z-30">
         <div className="flex items-center gap-3 px-2 mb-8">
-          <div className="relative group">
-            <div className="absolute -inset-1 rounded-2xl bg-gradient-to-r from-[var(--color-primary)] to-emerald-400 opacity-30 blur-sm group-hover:opacity-50 transition" />
-            <img src="/icons/icon-512.png" alt="Owezy" className="relative w-9 h-9 rounded-2xl shadow-md object-contain bg-white dark:bg-zinc-900 p-0.5" />
+          <div
+            className="flex size-10 items-center justify-center rounded-xl border border-[var(--color-border)] bg-[var(--color-primary-soft)] text-[var(--color-primary-text)]"
+            aria-hidden="true"
+          >
+            <Wallet size={21} strokeWidth={1.75} />
           </div>
           <div>
             <span className="font-extrabold text-xl tracking-tight bg-gradient-to-r from-[var(--color-text-primary)] to-[var(--color-primary-text)] bg-clip-text text-transparent">Owezy</span>
