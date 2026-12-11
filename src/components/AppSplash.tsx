@@ -1,3 +1,5 @@
+import { Wallet } from 'lucide-react';
+
 export function AppSplash({ status }: { status?: string }) {
   return (
     <div className="splash" role="status" aria-label="Loading Owezy">
@@ -6,18 +8,12 @@ export function AppSplash({ status }: { status?: string }) {
         <div className="splash-ring-wave splash-ring-1" />
         <div className="splash-ring-wave splash-ring-2" />
         <div className="splash-logo-card">
-          <img
-            src="/icons/icon-512.png"
-            srcSet="/icons/icon-192.png 192w, /icons/icon-512.png 512w"
-            sizes="84px"
-            alt="Owezy Logo"
-            className="splash-logo-img"
-            width={84}
-            height={84}
-            loading="eager"
-            decoding="sync"
+          <Wallet
+            className="splash-logo-icon"
+            size={38}
+            strokeWidth={1.75}
+            aria-hidden="true"
           />
-          <span className="splash-sheen" />
         </div>
       </div>
       <div className="splash-brand-block">
