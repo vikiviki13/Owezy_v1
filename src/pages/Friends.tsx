@@ -33,7 +33,7 @@ export function Friends() {
     <div className="px-4 pt-6 safe-top">
       <div className="flex items-center justify-between mb-4">
         <h1 className="text-xl font-semibold">Friends</h1>
-        <button onClick={() => setAddOpen(true)} className="w-11 h-11 rounded-full bg-[var(--color-primary)] text-white flex items-center justify-center" aria-label="Add friend">
+        <button onClick={() => setAddOpen(true)} className="w-11 h-11 rounded-full bg-[var(--color-action-primary)] text-white flex items-center justify-center" aria-label="Add friend">
           <Plus size={18} />
         </button>
       </div>
@@ -55,8 +55,8 @@ export function Friends() {
             key={t}
             onClick={() => setTab(t)}
             aria-pressed={tab === t}
-            className={`px-4 py-1.5 min-h-10 rounded-full text-sm font-medium capitalize transition-colors ${
-              tab === t ? 'bg-[var(--color-primary)] text-white' : 'bg-[var(--color-surface-secondary)] text-[var(--color-text-secondary)]'
+            className={`px-4 py-1.5 min-h-11 rounded-full text-sm font-medium capitalize transition-colors ${
+              tab === t ? 'bg-[var(--color-action-primary)] text-white' : 'bg-[var(--color-surface-secondary)] text-[var(--color-text-secondary)]'
             }`}
           >
             {t}
@@ -71,12 +71,12 @@ export function Friends() {
           subtitle={query ? 'Try a different name.' : 'Share Owezy with your friends so you can easily manage expenses together.'}
           action={
             query ? (
-              <button onClick={() => setAddOpen(true)} className="text-sm font-medium text-white bg-[var(--color-primary)] px-4 py-2 rounded-xl">
+              <button onClick={() => setAddOpen(true)} className="text-sm font-medium text-white bg-[var(--color-action-primary)] px-4 py-2 rounded-xl">
                 Add Friend
               </button>
             ) : (
               <div className="flex flex-col gap-2 w-52">
-                <button onClick={() => navigate('/profile/share')} className="text-sm font-medium text-white bg-[var(--color-primary)] px-4 py-2 rounded-xl">
+                <button onClick={() => navigate('/profile/share')} className="text-sm font-medium text-white bg-[var(--color-action-primary)] px-4 py-2 rounded-xl">
                   Share App
                 </button>
                 <button onClick={() => setAddOpen(true)} className="text-sm font-medium text-[var(--color-text-secondary)] bg-[var(--color-surface-secondary)] px-4 py-2 rounded-xl">
@@ -171,18 +171,18 @@ function AddFriendSheet({ open, onClose }: { open: boolean; onClose: () => void 
         {pickerError && <p role="alert" className="text-sm leading-5 text-[var(--color-error)]">{pickerError}</p>}
         <div className="flex items-center gap-3 text-xs font-semibold uppercase tracking-wide text-[var(--color-text-muted)]"><span className="h-px flex-1 bg-[var(--color-border)]" />or add manually<span className="h-px flex-1 bg-[var(--color-border)]" /></div>
         <Field label="Name" required>
-          <input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Arun Kumar" className="input" />
+          <input autoFocus autoComplete="name" aria-label="Friend name" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Arun Kumar" className="input" />
         </Field>
         <Field label="Nickname">
-          <input value={nickname} onChange={(e) => setNickname(e.target.value)} placeholder="Optional" className="input" />
+          <input autoComplete="nickname" aria-label="Nickname" value={nickname} onChange={(e) => setNickname(e.target.value)} placeholder="Optional" className="input" />
         </Field>
         <Field label="Phone / WhatsApp">
-          <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="e.g. 98765 43210" className="input" inputMode="tel" />
+          <input type="tel" autoComplete="tel" aria-label="Phone number" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="e.g. 98765 43210" className="input" inputMode="tel" />
         </Field>
         <button
           onClick={save}
           disabled={!name.trim()}
-          className="mt-2 flex items-center justify-center gap-2 bg-[var(--color-primary)] disabled:opacity-40 text-white font-medium rounded-xl py-3"
+          className="mt-2 flex items-center justify-center gap-2 bg-[var(--color-action-primary)] disabled:opacity-50 text-white font-medium rounded-xl py-3"
         >
           <UserPlus size={17} /> Add Friend
         </button>

@@ -67,7 +67,7 @@ export function Statement() {
           <button
             key={key}
             onClick={() => setPreset(key)}
-            className={`shrink-0 px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors ${preset === key ? 'bg-[var(--color-primary)] text-white' : 'bg-[var(--color-surface-secondary)] text-[var(--color-text-secondary)]'}`}
+            className={`shrink-0 px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors ${preset === key ? 'bg-[var(--color-action-primary)] text-white' : 'bg-[var(--color-surface-secondary)] text-[var(--color-text-secondary)]'}`}
           >
             {label}
           </button>
@@ -76,8 +76,8 @@ export function Statement() {
 
       {preset === 'custom' && (
         <div className="flex gap-2 mb-4">
-          <input type="date" value={customFrom} onChange={(e) => setCustomFrom(e.target.value)} className="input" />
-          <input type="date" value={customTo} onChange={(e) => setCustomTo(e.target.value)} className="input" />
+          <input type="date" aria-label="From date" value={customFrom} onChange={(e) => setCustomFrom(e.target.value)} className="input" />
+          <input type="date" aria-label="To date" value={customTo} onChange={(e) => setCustomTo(e.target.value)} className="input" />
         </div>
       )}
 

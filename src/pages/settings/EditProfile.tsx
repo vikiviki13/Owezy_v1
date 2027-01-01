@@ -62,23 +62,23 @@ export function EditProfile() {
       <div className="flex flex-col items-center mb-7">
         <button onClick={() => setPhotoOpen(true)} className="relative" aria-label="Change profile photo">
           <Avatar name={name || 'You'} src={avatar} size={88} />
-          <span className="absolute -right-1 -bottom-1 w-9 h-9 rounded-full bg-[var(--color-primary)] text-white border-4 border-[var(--color-bg)] flex items-center justify-center"><Camera size={16} /></span>
+          <span className="absolute -right-1 -bottom-1 w-9 h-9 rounded-full bg-[var(--color-action-primary)] text-white border-4 border-[var(--color-bg)] flex items-center justify-center"><Camera size={16} /></span>
         </button>
-        <button onClick={() => setPhotoOpen(true)} className="mt-3 text-sm font-semibold text-[var(--color-primary)] min-h-9">Change photo</button>
+        <button onClick={() => setPhotoOpen(true)} className="mt-3 text-sm font-semibold text-[var(--color-primary)] min-h-11">Change photo</button>
       </div>
 
       <label className="block mb-5"><span className="block text-sm font-semibold mb-2">Full Name <span className="text-[var(--color-error)]">*</span></span><input className="input min-h-12" value={name} maxLength={120} onChange={(e) => setName(e.target.value)} autoComplete="name" />{!name.trim() && <span className="text-xs text-[var(--color-error)] mt-1 block">Full name is required</span>}</label>
       <label className="block mb-5"><span className="block text-sm font-semibold mb-2">Email</span><input className="input min-h-12" type="email" value={email} maxLength={254} onChange={(e) => setEmail(e.target.value)} autoComplete="email" /><span className={`inline-flex items-center gap-1 text-xs mt-2 ${verified ? 'text-[var(--color-success)]' : 'text-[var(--color-warning)]'}`}><BadgeCheck size={14} /> {verified ? 'Verified' : 'Verification required'}</span>{email.trim() !== original.email && <p className="text-xs text-[var(--color-text-muted)] mt-1">We'll send a verification link to your new email.</p>}</label>
       <label className="block mb-28"><span className="block text-sm font-semibold mb-2">Phone Number <span className="font-normal text-[var(--color-text-muted)]">(optional)</span></span><span className="flex"><span className="h-12 px-3 flex items-center border border-r-0 border-[var(--color-border)] rounded-l-xl bg-[var(--color-surface-secondary)] text-sm font-medium">+91</span><input className="input min-h-12 rounded-l-none" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value.replace(/[^0-9 ]/g, '').slice(0, 12))} placeholder="98765 43210" autoComplete="tel" /></span></label>
 
-      <div className="fixed bottom-0 left-0 right-0 md:left-64 z-20 bg-[var(--color-bg)]/95 backdrop-blur border-t border-[var(--color-border)] p-4 safe-bottom"><div className="max-w-2xl mx-auto"><button onClick={save} disabled={!changed || !valid || saving} className="w-full min-h-12 rounded-xl bg-[var(--color-primary)] text-white font-semibold disabled:opacity-40">{saving ? 'Saving changes…' : 'Save Changes'}</button></div></div>
+      <div className="fixed bottom-0 left-0 right-0 md:left-64 z-20 bg-[var(--color-bg)]/95 backdrop-blur border-t border-[var(--color-border)] p-4 safe-bottom"><div className="max-w-2xl mx-auto"><button onClick={save} disabled={!changed || !valid || saving} className="w-full min-h-12 rounded-xl bg-[var(--color-action-primary)] text-white font-semibold disabled:opacity-50">{saving ? 'Saving changes…' : 'Save Changes'}</button></div></div>
 
       <input ref={galleryRef} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={(e) => void readPhoto(e.target.files?.[0])} />
       <input ref={cameraRef} type="file" accept="image/png,image/jpeg,image/webp" capture="user" className="hidden" onChange={(e) => void readPhoto(e.target.files?.[0])} />
       <BottomSheet open={photoOpen} onClose={() => setPhotoOpen(false)} title="Profile Photo">
         <button onClick={() => cameraRef.current?.click()} className="w-full min-h-14 flex items-center gap-3 border-b border-[var(--color-border)]"><Camera size={19} /> <span className="font-medium">Take Photo</span></button>
         <button onClick={() => galleryRef.current?.click()} className="w-full min-h-14 flex items-center gap-3 border-b border-[var(--color-border)]"><Image size={19} /> <span className="font-medium">Choose Photo</span></button>
-        <button onClick={() => { setAvatar(''); setPhotoOpen(false); }} disabled={!avatar} className="w-full min-h-14 flex items-center gap-3 text-[var(--color-error)] disabled:opacity-40"><Trash2 size={19} /> <span className="font-medium">Remove Photo</span></button>
+        <button onClick={() => { setAvatar(''); setPhotoOpen(false); }} disabled={!avatar} className="w-full min-h-14 flex items-center gap-3 text-[var(--color-error)] disabled:opacity-50"><Trash2 size={19} /> <span className="font-medium">Remove Photo</span></button>
       </BottomSheet>
     </SettingsPage>
   );

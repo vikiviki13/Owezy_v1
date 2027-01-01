@@ -54,7 +54,7 @@ export function ExpenseCalendar({
           type="button"
           onClick={() => shiftMonth(1)}
           disabled={!canGoNext}
-          className="size-11 rounded-full grid place-items-center hover:bg-[var(--color-surface-secondary)] disabled:opacity-30 disabled:hover:bg-transparent"
+          className="size-11 rounded-full grid place-items-center hover:bg-[var(--color-surface-secondary)] disabled:opacity-50 disabled:hover:bg-transparent"
           aria-label="Next month"
         >
           <ChevronRight size={18} />
@@ -78,7 +78,7 @@ export function ExpenseCalendar({
               disabled={disabled}
               onClick={() => onSelect(date)}
               className={`aspect-square rounded-full text-sm grid place-items-center transition-colors
-                ${isSelected ? 'bg-[var(--color-primary)] text-white font-semibold'
+                ${isSelected ? 'bg-[var(--color-action-primary)] text-white font-semibold'
                   : disabled ? 'text-[var(--color-text-muted)] opacity-40'
                   : date === today ? 'text-[var(--color-primary-hover)] font-semibold'
                   : 'hover:bg-[var(--color-surface-secondary)]'}`}

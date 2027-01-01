@@ -121,7 +121,7 @@ export function DataSyncSettings() {
           type="button"
           onClick={() => void runSync()}
           disabled={syncing}
-          className="w-full min-h-12 rounded-xl bg-[var(--color-primary)] text-white font-semibold flex items-center justify-center gap-2 mt-5 disabled:opacity-60"
+          className="w-full min-h-12 rounded-xl bg-[var(--color-action-primary)] text-white font-semibold flex items-center justify-center gap-2 mt-5 disabled:opacity-50"
         >
           {syncing ? <LoaderCircle size={18} className="animate-spin" /> : <RefreshCw size={18} />}
           {syncing ? 'Synchronizing…' : 'Sync Now'}
@@ -143,7 +143,7 @@ export function DataSyncSettings() {
             type="button"
             onClick={() => void runSync()}
             disabled={syncing}
-            className="w-full min-h-11 rounded-xl border border-[var(--color-border)] font-semibold flex items-center justify-center gap-2 mt-4 disabled:opacity-60"
+            className="w-full min-h-11 rounded-xl border border-[var(--color-border)] font-semibold flex items-center justify-center gap-2 mt-4 disabled:opacity-50"
           >
             {syncing ? <LoaderCircle size={16} className="animate-spin" /> : <RefreshCw size={16} />}
             Retry Sync
@@ -171,7 +171,7 @@ export function DataSyncSettings() {
                   </div>
                 </div>
                 {item.lastError && (
-                  <p className="text-[10px] leading-4 text-[var(--color-error)] text-right shrink-0 max-w-32 truncate" title={item.lastError}>{item.lastError}</p>
+                  <p className="text-xs leading-4 text-[var(--color-error)] text-right shrink-0 max-w-32 truncate" title={item.lastError}>{item.lastError}</p>
                 )}
               </li>
               );

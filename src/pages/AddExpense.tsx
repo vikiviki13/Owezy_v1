@@ -259,7 +259,7 @@ export function AddExpense() {
                 <button
                   onClick={() => shareToWhatsApp(message.text, message.phone)}
                   disabled={!message.phone}
-                  className="mt-4 w-full flex items-center justify-center gap-2 bg-[var(--color-primary)] text-white font-medium rounded-xl py-3 disabled:opacity-40"
+                  className="mt-4 w-full flex items-center justify-center gap-2 bg-[var(--color-action-primary)] text-white font-medium rounded-xl py-3 disabled:opacity-50"
                 >
                   <MessageCircle size={16} />
                   {savedExpense.messages.length === 1 ? 'Send on WhatsApp' : `Send on WhatsApp — ${message.friendName}`}
@@ -291,7 +291,7 @@ export function AddExpense() {
         <h1 className="font-semibold text-lg">Add Expense</h1>
         <div className="ml-auto flex gap-1">
           {[1, 2].map((n) => (
-            <div key={n} className={`h-1.5 rounded-full transition-all ${n === step ? 'w-6 bg-[var(--color-primary)]' : 'w-1.5 bg-[var(--color-border)]'}`} />
+            <div key={n} className={`h-1.5 rounded-full transition-all ${n === step ? 'w-6 bg-[var(--color-action-primary)]' : 'w-1.5 bg-[var(--color-border)]'}`} />
           ))}
         </div>
       </div>
@@ -300,8 +300,8 @@ export function AddExpense() {
         <div>
           <p className="text-sm text-[var(--color-text-secondary)] mb-3">Who is this expense for?</p>
           <div className="flex gap-2 mb-4">
-            <button onClick={() => chooseAudience('self')} className={`flex-1 rounded-xl py-2.5 text-sm font-medium ${audience === 'self' ? 'bg-[var(--color-primary)] text-white' : 'bg-[var(--color-surface-secondary)] text-[var(--color-text-secondary)]'}`}>Self</button>
-            <button onClick={() => chooseAudience('friends')} className={`flex-1 rounded-xl py-2.5 text-sm font-medium ${audience === 'friends' ? 'bg-[var(--color-primary)] text-white' : 'bg-[var(--color-surface-secondary)] text-[var(--color-text-secondary)]'}`}>Friends</button>
+            <button onClick={() => chooseAudience('self')} className={`flex-1 rounded-xl py-2.5 text-sm font-medium ${audience === 'self' ? 'bg-[var(--color-action-primary)] text-white' : 'bg-[var(--color-surface-secondary)] text-[var(--color-text-secondary)]'}`}>Self</button>
+            <button onClick={() => chooseAudience('friends')} className={`flex-1 rounded-xl py-2.5 text-sm font-medium ${audience === 'friends' ? 'bg-[var(--color-action-primary)] text-white' : 'bg-[var(--color-surface-secondary)] text-[var(--color-text-secondary)]'}`}>Friends</button>
           </div>
           {audience === 'friends' && <>
           <div className="relative mb-3">
@@ -315,7 +315,7 @@ export function AddExpense() {
                 const f = friends.find((x) => x.id === id);
                 if (!f) return null;
                 return (
-                  <button key={id} onClick={() => toggleFriend(id)} className="min-h-10 flex items-center gap-1.5 bg-[var(--color-primary-soft)] text-[var(--color-primary-hover)] text-sm font-medium px-3 rounded-full">
+                  <button key={id} onClick={() => toggleFriend(id)} aria-label={`Remove ${f.name}`} className="min-h-11 flex items-center gap-1.5 bg-[var(--color-primary-soft)] text-[var(--color-primary-hover)] text-sm font-medium px-3 rounded-full">
                     {f.name} <X size={14} aria-hidden="true" />
                   </button>
                 );
@@ -327,10 +327,10 @@ export function AddExpense() {
             {filtered.map((f) => {
               const isSelected = selected.includes(f.id);
               return (
-                <button key={f.id} onClick={() => toggleFriend(f.id)} className={`flex items-center gap-3 p-2.5 rounded-xl text-left transition-colors ${isSelected ? 'bg-[var(--color-primary-soft)]' : 'hover:bg-[var(--color-surface-secondary)]'}`}>
+                <button key={f.id} onClick={() => toggleFriend(f.id)} aria-pressed={isSelected} className={`flex items-center gap-3 p-2.5 rounded-xl text-left transition-colors ${isSelected ? 'bg-[var(--color-primary-soft)]' : 'hover:bg-[var(--color-surface-secondary)]'}`}>
                   <Avatar name={f.name} size={38} />
                   <span className={`flex-1 font-medium ${isSelected ? 'text-[var(--color-primary-hover)]' : ''}`}>{f.name}</span>
-                  <span className={`w-5 h-5 rounded-full flex items-center justify-center transition-colors ${isSelected ? 'bg-[var(--color-primary)]' : 'border-2 border-[var(--color-border)]'}`}>
+                  <span className={`w-5 h-5 rounded-full flex items-center justify-center transition-colors ${isSelected ? 'bg-[var(--color-action-primary)]' : 'border-2 border-[var(--color-border)]'}`}>
                     {isSelected && <Check size={13} className="text-white" />}
                   </span>
                 </button>
@@ -365,7 +365,7 @@ export function AddExpense() {
           <button
             disabled={!canProceedStep1}
             onClick={() => setStep(2)}
-            className="w-full mt-6 bg-[var(--color-primary)] disabled:opacity-40 text-white font-medium rounded-xl py-3.5 sticky bottom-4"
+            className="w-full mt-6 bg-[var(--color-action-primary)] disabled:opacity-50 text-white font-medium rounded-xl py-3.5 sticky bottom-4"
           >
             Continue {selected.length > 0 && `(${selected.length} selected)`}
           </button>
@@ -402,6 +402,8 @@ export function AddExpense() {
             {CATEGORIES.map((c) => (
               <button
                 key={c.key}
+                type="button"
+                aria-pressed={category === c.key}
                 onClick={() => setCategory(c.key)}
                 className={`flex flex-col items-center gap-1.5 py-3 rounded-xl border transition-colors ${category === c.key ? 'border-[var(--color-primary)] bg-[var(--color-primary-soft)] text-[var(--color-primary-hover)]' : 'border-[var(--color-border)] text-[var(--color-text-secondary)]'}`}
               >
@@ -430,7 +432,7 @@ export function AddExpense() {
               <button
                 key={m}
                 onClick={() => setSplitMode(m)}
-                className={`flex-1 py-2 rounded-xl text-sm font-medium capitalize transition-colors ${splitMode === m ? 'bg-[var(--color-primary)] text-white' : 'bg-[var(--color-surface-secondary)] text-[var(--color-text-secondary)]'}`}
+                className={`flex-1 py-2 rounded-xl text-sm font-medium capitalize transition-colors ${splitMode === m ? 'bg-[var(--color-action-primary)] text-white' : 'bg-[var(--color-surface-secondary)] text-[var(--color-text-secondary)]'}`}
               >
                 {m} split
               </button>
@@ -508,7 +510,7 @@ export function AddExpense() {
           ) : <p className="text-sm text-[var(--color-text-secondary)] mb-3 mt-4">Who paid?</p>}
           {audience === 'friends' && <div className="flex gap-2 mb-3">
             {(['me', 'friend', 'multiple'] as ExpensePayerType[]).map((type) => (
-              <button key={type} onClick={() => setPayerType(type)} className={`flex-1 rounded-xl py-2 text-xs font-medium capitalize ${payerType === type ? 'bg-[var(--color-primary)] text-white' : 'bg-[var(--color-surface-secondary)] text-[var(--color-text-secondary)]'}`}>
+              <button key={type} onClick={() => setPayerType(type)} className={`flex-1 rounded-xl py-2 text-xs font-medium capitalize ${payerType === type ? 'bg-[var(--color-action-primary)] text-white' : 'bg-[var(--color-surface-secondary)] text-[var(--color-text-secondary)]'}`}>
                 {type === 'me' ? 'I paid' : type === 'friend' ? 'Friend paid' : 'Multiple'}
               </button>
             ))}
@@ -525,14 +527,14 @@ export function AddExpense() {
               {[{ id: 'owner', label: 'You' }, ...friends.filter((friend) => selected.includes(friend.id)).map((friend) => ({ id: friend.id, label: friend.name }))].map((payer) => (
                 <div key={payer.id} className="flex items-center justify-between gap-3">
                   <span className="text-sm font-medium">{payer.label}</span>
-                  <input value={paymentShares[payer.id] || ''} onChange={(e) => setPaymentShares((shares) => ({ ...shares, [payer.id]: e.target.value.replace(/[^0-9.]/g, '') }))} placeholder="0" inputMode="decimal" className="w-28 input text-right" />
+                  <input value={paymentShares[payer.id] || ''} onChange={(e) => setPaymentShares((shares) => ({ ...shares, [payer.id]: e.target.value.replace(/[^0-9.]/g, '') }))} placeholder="0" inputMode="decimal" aria-label={`Amount paid by ${payer.label}`} className="w-28 input text-right amount-tabular" />
                 </div>
               ))}
             </div>
           )}
 
           <div className="flex flex-col gap-3 mb-4">
-            <input value={merchant} onChange={(e) => setMerchant(e.target.value)} placeholder="Restaurant / place (optional)" className="input" />
+            <input aria-label="Merchant or place" autoComplete="off" value={merchant} onChange={(e) => setMerchant(e.target.value)} placeholder="Restaurant / place (optional)" className="input" />
             <textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Notes (optional)" rows={2} className="input resize-none" />
           </div>
 
@@ -548,7 +550,7 @@ export function AddExpense() {
             </button>
             <label className="mt-3 block text-sm font-medium text-[var(--color-text-secondary)]">
               Time
-              <input type="time" value={time} onChange={(e) => setTime(e.target.value)} className="input mt-2" />
+              <input type="time" aria-label="Expense time" value={time} onChange={(e) => setTime(e.target.value)} className="input mt-2" />
             </label>
           </div>
 
@@ -556,7 +558,7 @@ export function AddExpense() {
             {expenseDateLabel(date)} · Paid by you · {formatCurrency(totalNum)} total
           </div>
 
-          <button onClick={save} disabled={!canSave} className="w-full bg-[var(--color-primary)] disabled:opacity-40 text-white font-medium rounded-xl py-3.5">
+          <button onClick={save} disabled={!canSave} className="w-full bg-[var(--color-action-primary)] disabled:opacity-50 text-white font-medium rounded-xl py-3.5">
             Add Expense
           </button>
         </div>
@@ -572,6 +574,7 @@ export function AddExpense() {
               <button
                 key={option}
                 type="button"
+                aria-pressed={isActive}
                 onClick={() => option === 'custom' ? setDateSheetMode('calendar') : chooseDate(value!)}
                 className={`w-full flex items-center justify-between rounded-xl border px-4 py-3.5 font-medium text-left
                   ${isActive ? 'border-[var(--color-primary)] bg-[var(--color-primary-soft)] text-[var(--color-primary-hover)]' : 'border-[var(--color-border)] bg-[var(--color-surface)]'}`}

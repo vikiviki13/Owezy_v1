@@ -56,7 +56,7 @@ export function SyncStatusBadge() {
       type="button"
       onClick={() => void handleClick()}
       disabled={retrying}
-      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold border border-[var(--color-border)] bg-[var(--color-surface)] min-h-8 ${canRetry ? 'cursor-pointer hover:bg-[var(--color-surface-secondary)]' : ''} disabled:opacity-70`}
+      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold border border-[var(--color-border)] bg-[var(--color-surface)] min-h-11 ${canRetry ? 'cursor-pointer hover:bg-[var(--color-surface-secondary)]' : ''} disabled:opacity-50`}
       aria-label={canRetry ? 'Retry synchronization' : 'View synchronization details'}
     >
       <Icon size={13} className={retrying || snapshot.state === 'syncing' ? `${tone} animate-spin` : tone} />

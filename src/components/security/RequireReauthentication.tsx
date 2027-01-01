@@ -65,7 +65,7 @@ export function RequireReauthentication({
         </div>
         {checking ? <div className="min-h-36 flex items-center justify-center gap-2 text-sm text-[var(--color-text-secondary)]"><LoaderCircle className="animate-spin" size={18} /> Checking recent verification…</div> : method === 'choose' ? (
           <div>
-            <button type="button" onClick={device} disabled={working} className="w-full min-h-14 rounded-2xl bg-[var(--color-primary)] text-white font-semibold flex items-center justify-center gap-2 disabled:opacity-50">{working ? <LoaderCircle className="animate-spin" size={19} /> : <Fingerprint size={20} />}Use Device Security</button>
+            <button type="button" onClick={device} disabled={working} className="w-full min-h-14 rounded-2xl bg-[var(--color-action-primary)] text-white font-semibold flex items-center justify-center gap-2 disabled:opacity-50">{working ? <LoaderCircle className="animate-spin" size={19} /> : <Fingerprint size={20} />}Use Device Security</button>
             {message && <p className="text-sm text-center text-[var(--color-text-secondary)] mt-3" role="status">{message}</p>}
             {status?.pinEnabled && <button type="button" onClick={() => { setMethod('pin'); setMessage(''); }} className="w-full min-h-12 mt-2 text-sm font-semibold text-[var(--color-primary)]"><KeyRound size={17} className="inline mr-2" />Use App PIN</button>}
           </div>

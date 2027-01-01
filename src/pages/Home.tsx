@@ -37,7 +37,7 @@ export function Home() {
       </div>
 
       {/* Main balance card */}
-      <div className="rounded-3xl bg-[var(--color-primary)] text-white p-6 mb-8 receipt-edge relative overflow-hidden">
+      <div className="rounded-3xl bg-[var(--color-action-primary)] text-white p-6 mb-8 receipt-edge relative overflow-hidden">
         <div className="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-white/10" />
         <p className="text-sm font-medium text-white/80 tracking-wide uppercase">You'll get back</p>
         <p className="text-4xl font-extrabold mt-1 amount-tabular">{formatCurrency(totals.totalPending)}</p>
@@ -84,7 +84,7 @@ export function Home() {
                 <Avatar name={b.friend.name} size={44} />
                 <p className="text-sm font-medium truncate max-w-[80px]">{b.friend.name}</p>
                 <p className="text-sm font-semibold text-[var(--color-primary)] amount-tabular">{formatCurrency(b.pending)}</p>
-                {b.lastActivityAt && <p className="text-[10px] text-[var(--color-text-muted)]">{b.lastActivityAt.slice(0, 10)}</p>}
+                {b.lastActivityAt && <p className="text-xs text-[var(--color-text-muted)]">{b.lastActivityAt.slice(0, 10)}</p>}
               </button>
             ))}
           </div>

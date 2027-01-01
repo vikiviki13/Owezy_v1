@@ -100,7 +100,7 @@ export function LockScreen() {
 
         {status && !showPin && (
           <div className="mt-8">
-            <button type="button" onClick={useDevice} disabled={!deviceUsable || working} className="w-full min-h-14 rounded-2xl bg-[var(--color-primary)] text-white font-semibold flex items-center justify-center gap-2.5 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2">
+            <button type="button" onClick={useDevice} disabled={!deviceUsable || working} className="w-full min-h-14 rounded-2xl bg-[var(--color-action-primary)] text-white font-semibold flex items-center justify-center gap-2.5 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2">
               {working ? <LoaderCircle className="animate-spin" size={20} /> : <Fingerprint size={21} />}
               {deviceUsable ? 'Unlock with Device Security' : 'Device Security Unavailable'}
             </button>
