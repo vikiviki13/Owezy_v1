@@ -37,7 +37,7 @@ export function CurrencySettings() {
         <span className="text-3xl">{selected.flag}</span><div className="flex-1"><p className="text-xs font-semibold text-[var(--color-primary)] mb-1">CURRENT CURRENCY</p><p className="font-bold">{selected.name}</p><p className="text-sm text-[var(--color-text-secondary)]">{selected.code} · {currencySymbol(selected.code)}</p></div><span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--color-primary)]"><Check size={15} /> Selected</span>
       </div>
 
-      <label className="relative block mb-6"><Search size={18} className="absolute left-3.5 top-3.5 text-[var(--color-text-muted)]" /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search currency or code" className="input min-h-12 pl-11" /></label>
+      <label className="relative block mb-6"><Search size={18} className="absolute left-3.5 top-3.5 text-[var(--color-text-muted)]" /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search currency or code" aria-label="Search currency or code" className="input min-h-12 pl-11" /></label>
 
       <SettingsSection title={search ? 'Search Results' : 'Suggested Currencies'}>
         {results.map((currency) => <CurrencyRow key={currency.code} currency={currency} selected={currency.code === preferences.currency_code} onClick={() => choose(currency.code)} />)}
@@ -135,5 +135,5 @@ export function AppearanceSettings() {
 }
 
 export function LanguageSettings() {
-  return <SettingsPage title="Language" description="Choose the language used throughout the app."><SettingsSection title="Available Languages"><ChoiceRow selected title="English" description="English" onClick={() => undefined} /></SettingsSection><p className="text-xs leading-5 text-[var(--color-text-muted)] px-1">More languages are coming later. Tab's interface is prepared for localization.</p></SettingsPage>;
+  return <SettingsPage title="Language" description="Choose the language used throughout the app."><SettingsSection title="Available Languages"><ChoiceRow selected title="English" description="English" onClick={() => undefined} /></SettingsSection><p className="text-xs leading-5 text-[var(--color-text-muted)] px-1">More languages are coming later. Owezy's interface is prepared for localization.</p></SettingsPage>;
 }

@@ -25,8 +25,8 @@ export function Friends() {
   let balances = listFriendBalances();
   const newFriendIds = new Set((params.get('new') || '').split(',').filter(Boolean));
   if (newFriendIds.size) balances = [...balances].sort((a, b) => Number(newFriendIds.has(b.friend.id)) - Number(newFriendIds.has(a.friend.id)));
-  if (tab === 'pending') balances = balances.filter((b) => b.pending > 0);
-  if (tab === 'settled') balances = balances.filter((b) => b.pending <= 0);
+  if (tab === 'pending') balances = balances.filter((b) => b.netBalance !== 0);
+  if (tab === 'settled') balances = balances.filter((b) => b.netBalance === 0);
   if (query.trim()) balances = balances.filter((b) => b.friend.name.toLowerCase().includes(query.toLowerCase()));
 
   return (
@@ -44,6 +44,7 @@ export function Friends() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search friends"
+          aria-label="Search friends"
           className="w-full bg-[var(--color-surface)] border border-[var(--color-border)] rounded-xl pl-10 pr-4 py-2.5 text-sm focus:outline-none focus:border-[var(--color-primary)]"
         />
       </div>
@@ -53,7 +54,8 @@ export function Friends() {
           <button
             key={t}
             onClick={() => setTab(t)}
-            className={`px-4 py-1.5 rounded-full text-sm font-medium capitalize transition-colors ${
+            aria-pressed={tab === t}
+            className={`px-4 py-1.5 min-h-10 rounded-full text-sm font-medium capitalize transition-colors ${
               tab === t ? 'bg-[var(--color-primary)] text-white' : 'bg-[var(--color-surface-secondary)] text-[var(--color-text-secondary)]'
             }`}
           >
@@ -100,7 +102,8 @@ export function Friends() {
                 </p>
               </div>
               <div className="text-right shrink-0">
-                <p className="font-semibold amount-tabular">{formatCurrency(Math.abs(b.pending))}</p>
+                <p className="font-semibold amount-tabular">{formatCurrency(Math.abs(b.netBalance))}</p>
+                <p className="text-xs text-[var(--color-text-muted)]">{b.netBalance > 0 ? 'Owes you' : b.netBalance < 0 ? 'You owe' : ''}</p>
                 <StatusBadge status={b.status} />
               </div>
             </button>

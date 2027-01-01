@@ -55,7 +55,7 @@ export function Activity() {
         <button
           type="button"
           onClick={() => navigate(-1)}
-          className="size-9 rounded-full bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-center text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
+          className="size-11 rounded-full bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-center text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
           aria-label="Go back"
         >
           <ArrowLeft size={18} />
@@ -64,7 +64,7 @@ export function Activity() {
       </div>
       <div className="relative mb-4">
         <Search size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--color-text-muted)]" />
-        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search by name, reason, amount" className="input pl-10" />
+        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search by name, reason, amount" aria-label="Search activity" className="input pl-10" />
       </div>
       <div className="flex gap-2 mb-5">
         {(['all', 'expense', 'repayment'] as Filter[]).map((f) => (

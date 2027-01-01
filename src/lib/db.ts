@@ -9,7 +9,8 @@ import { defaultPreferences, setPreferenceSnapshot } from './preferences';
 import { expenseDateError, shiftIsoDate } from './expenseDraft';
 import { enqueueChange } from '../services/sync/syncQueue';
 import type { SyncEntityType, Tombstone } from '../services/sync/types';
-import { normalizePhoneToE164 } from './contactImport';
+import { normalizePhoneToE164 } from './phone';
+import { expenseFriendPosition } from './balanceMath';
 
 // ---------------------------------------------------------------------------
 // Storage engine
@@ -90,10 +91,35 @@ function load(): DB {
   } catch {
     cache = emptyDB();
   }
+  // A stored document from an older build (or a partially written one) may
+  // be missing whole sections. Normalize instead of throwing on
+  // cache.profile.id, which left the app unusable until a manual wipe.
+  const fallback = emptyDB();
+  if (!cache || typeof cache !== 'object') cache = fallback;
+  cache.profile = { ...fallback.profile, ...(cache.profile || {}) };
+  for (const key of ['friends', 'groups', 'groupMembers', 'expenses', 'expenseParticipants',
+    'expenseItems', 'expenseItemAssignments', 'expenseAdjustments', 'repayments',
+    'attachments', 'deleted'] as const) {
+    if (!Array.isArray(cache[key])) cache[key] = [];
+  }
   cache.rev = typeof cache.rev === 'number' ? cache.rev : 0;
   cache.updated_at = cache.updated_at || new Date().toISOString();
-  cache.deleted = Array.isArray(cache.deleted) ? cache.deleted : [];
   cache.preferences = { ...defaultPreferences(cache.profile.id), ...(cache.preferences || {}) };
+  // Legacy rows stored pending_amount as the GROSS share, so a friend who
+  // contributed at purchase time stayed "partial" forever after repaying the
+  // net amount. pending_amount is now the net amount owed to the owner;
+  // clamp stored values to net-minus-repayments-applied.
+  for (const part of cache.expenseParticipants) {
+    const expense = cache.expenses.find((e) => e.id === part.expense_id);
+    if (!expense) continue;
+    const parts = cache.expenseParticipants.filter((c) => c.expense_id === expense.id);
+    const net = expenseFriendPosition(expense, parts, part.friend_id).theyOwe;
+    const expected = Math.max(0, roundCurrency(net - (part.paid_amount || 0)));
+    if (part.pending_amount > expected) {
+      part.pending_amount = expected;
+      if (expected === 0) part.status = 'settled';
+    }
+  }
   setPreferenceSnapshot(cache.preferences);
   return cache;
 }
@@ -285,7 +311,8 @@ function historyWeight(db: DB, friendId: string): number {
   return db.expenseParticipants.filter((row) => row.friend_id === friendId).length
     + db.repayments.filter((row) => row.friend_id === friendId).length
     + db.groupMembers.filter((row) => row.friend_id === friendId).length
-    + db.expenseItemAssignments.filter((row) => row.friend_id === friendId).length;
+    + db.expenseItemAssignments.filter((row) => row.friend_id === friendId).length
+    + db.expenses.filter((row) => amountPaidBy(row, friendId) > 0).length;
 }
 
 function repointHistory(db: DB, fromId: string, toId: string) {
@@ -293,6 +320,20 @@ function repointHistory(db: DB, fromId: string, toId: string) {
   db.repayments.forEach((row) => { if (row.friend_id === fromId) row.friend_id = toId; });
   db.groupMembers.forEach((row) => { if (row.friend_id === fromId) row.friend_id = toId; });
   db.expenseItemAssignments.forEach((row) => { if (row.friend_id === fromId) row.friend_id = toId; });
+  // Purchase-time contributions are history too: without repointing them the
+  // survivor loses credit for money the duplicate record paid, while the
+  // spending summary keeps counting it under a deleted friend.
+  db.expenses.forEach((expense) => {
+    let touched = false;
+    expense.payment_contributions?.forEach((payment) => {
+      if (payment.payer_id === fromId) { payment.payer_id = toId; touched = true; }
+    });
+    if (expense.payer_friend_id === fromId) { expense.payer_friend_id = toId; touched = true; }
+    if (touched) {
+      expense.updated_at = new Date().toISOString();
+      enqueue('expense', expense.id, 'UPDATE');
+    }
+  });
 }
 
 // Collapses friend records that share a number down to one. The `friends`
@@ -357,7 +398,7 @@ export function createFriend(input: Partial<Friend> & { name: string }): Friend 
     phone: input.phone,
     whatsapp_number: input.whatsapp_number,
     phone_number: input.phone_number,
-    whatsapp_e164: input.whatsapp_e164,
+    whatsapp_e164: normalizePhoneToE164(input.whatsapp_e164 || input.whatsapp_number || input.phone_number || input.phone),
     email: input.email,
     avatar_url: input.avatar_url,
     notes: input.notes,
@@ -403,7 +444,9 @@ export function updateFriend(id: string, patch: Partial<Friend>) {
   const db = load();
   const idx = db.friends.findIndex((f) => f.id === id);
   if (idx === -1) return;
-  db.friends[idx] = { ...db.friends[idx], ...patch, updated_at: new Date().toISOString() };
+  const next = { ...db.friends[idx], ...patch, updated_at: new Date().toISOString() };
+  next.whatsapp_e164 = normalizePhoneToE164(next.whatsapp_e164 || next.whatsapp_number || next.phone_number || next.phone);
+  db.friends[idx] = next;
   persist();
   enqueue('friend', id, 'UPDATE');
 }
@@ -434,6 +477,12 @@ export function clearFriendDues(friendId: string, input: { repayment_date?: stri
 export function clearFriendData(friendId: string) {
   const db = load();
   const friendExpenseIds = new Set(db.expenseParticipants.filter((p) => p.friend_id === friendId).map((p) => p.expense_id));
+  // Payer-only expenses (friend paid, no participant row) are this friend's
+  // history too; missing them left ghost contributions that resurrected a
+  // balance immediately after clearing.
+  db.expenses.forEach((expense) => {
+    if (amountPaidBy(expense, friendId) > 0) friendExpenseIds.add(expense.id);
+  });
   const expenseIdsToDelete = new Set<string>();
   friendExpenseIds.forEach((expenseId) => {
     const otherParticipants = db.expenseParticipants.some((p) => p.expense_id === expenseId && p.friend_id !== friendId);
@@ -503,7 +552,8 @@ export function createGroup(input: { name: string; description?: string; memberI
 export function getGroupMembers(groupId: string): Friend[] {
   const db = load();
   const ids = db.groupMembers.filter((m) => m.group_id === groupId).map((m) => m.friend_id);
-  return db.friends.filter((f) => ids.includes(f.id));
+  // Archived friends must not be silently charged a share via a group preset.
+  return db.friends.filter((f) => ids.includes(f.id) && !f.is_archived);
 }
 
 // ---------------------------------------------------------------------------
@@ -578,14 +628,18 @@ export function createExpense(input: CreateExpenseInput): Expense {
 
   input.participants.forEach((p) => {
     const share = roundCurrency(p.share_amount);
+    // Net owed to the owner after purchase-time contributions, allocated
+    // once (see balanceMath). Gross share here left contributors "partial"
+    // forever even after repaying everything they actually owed.
+    const netPending = expenseFriendPosition(expense, input.participants, p.friend_id).theyOwe;
     const participant: ExpenseParticipant = {
       id: uid(),
       expense_id: expense.id,
       friend_id: p.friend_id,
       share_amount: share,
       paid_amount: 0,
-      pending_amount: payerType === 'friend' ? 0 : share,
-      status: payerType === 'friend' ? 'settled' : 'pending',
+      pending_amount: netPending,
+      status: netPending <= 0 ? 'settled' : 'pending',
       created_at: now,
       updated_at: now,
     };
@@ -613,11 +667,21 @@ export function deleteExpense(id: string) {
   const db = load();
   db.expenses = db.expenses.filter((e) => e.id !== id);
   db.expenseParticipants = db.expenseParticipants.filter((p) => p.expense_id !== id);
+  const deletedItemIds = new Set(db.expenseItems.filter((i) => i.expense_id === id).map((i) => i.id));
   db.expenseItems = db.expenseItems.filter((i) => i.expense_id !== id);
+  db.expenseItemAssignments = db.expenseItemAssignments.filter((a) => !deletedItemIds.has(a.expense_item_id));
   db.expenseAdjustments = db.expenseAdjustments.filter((a) => a.expense_id !== id);
+  db.attachments = db.attachments.filter((a) => a.expense_id !== id);
   // Repayments tied to a deleted expense fall back to general (unlinked) repayments
-  // rather than vanishing — money already received stays recorded.
-  db.repayments = db.repayments.map((r) => (r.expense_id === id ? { ...r, expense_id: undefined } : r));
+  // rather than vanishing — money already received stays recorded. Bump and
+  // enqueue each unlink, otherwise other devices keep the stale expense_id
+  // forever (equal timestamps keep the local side during merge).
+  const now = new Date().toISOString();
+  db.repayments = db.repayments.map((r) => {
+    if (r.expense_id !== id) return r;
+    enqueue('repayment', r.id, 'UPDATE');
+    return { ...r, expense_id: undefined, updated_at: now };
+  });
   recordTombstone('expense', id);
   enqueue('expense', id, 'DELETE');
   persist();
@@ -650,7 +714,7 @@ export function getExpenseAdjustments(expenseId: string): ExpenseAdjustment[] {
 export function listExpensesForFriend(friendId: string): Expense[] {
   const db = load();
   const expenseIds = new Set(db.expenseParticipants.filter((p) => p.friend_id === friendId).map((p) => p.expense_id));
-  return db.expenses.filter((e) => expenseIds.has(e.id)).sort((a, b) => (b.expense_date + b.expense_time).localeCompare(a.expense_date + a.expense_time));
+  return db.expenses.filter((e) => expenseIds.has(e.id) || amountPaidBy(e, friendId) > 0).sort((a, b) => (b.expense_date + b.expense_time).localeCompare(a.expense_date + a.expense_time));
 }
 
 // ---------------------------------------------------------------------------
@@ -676,23 +740,25 @@ export function recordRepayment(input: RecordRepaymentInput): Repayment {
   if (!friend) throw new Error('Friend not found.');
   const direction = input.direction || 'from_friend';
   const balance = calculateFriendBalance(input.friend_id);
-  // Validation is contribution-aware: if the friend already paid part of an
-  // expense at purchase time, that amount is not outstanding, so it must not
-  // be allowed as a repayment target either.
-  const contributionFor = (participant: { expense_id: string }): number => {
-    const expense = db.expenses.find((e) => e.id === participant.expense_id);
-    return expense ? amountPaidBy(expense, input.friend_id) : 0;
-  };
+  // pending_amount is already net of purchase-time contributions, so it is
+  // exactly the repayable outstanding amount.
   let pending = 0;
   if (direction === 'to_friend') {
     pending = balance.iOweThem;
   } else if (input.expense_id) {
     const participant = db.expenseParticipants.find((p) => p.expense_id === input.expense_id && p.friend_id === input.friend_id);
-    pending = participant ? Math.max(0, participant.pending_amount - contributionFor(participant)) : 0;
+    // Cap by the friend's actual outstanding leg as well: participant
+    // pending can be stale after clear-dues netting or concurrent
+    // repayments merged from another device, and must not accept money
+    // that is no longer owed.
+    pending = participant ? Math.min(Math.max(0, participant.pending_amount), balance.theyOweMe) : 0;
   } else {
-    pending = db.expenseParticipants
-      .filter((participant) => participant.friend_id === input.friend_id)
-      .reduce((total, participant) => total + Math.max(0, participant.pending_amount - contributionFor(participant)), 0);
+    pending = Math.min(
+      db.expenseParticipants
+        .filter((participant) => participant.friend_id === input.friend_id)
+        .reduce((total, participant) => total + Math.max(0, participant.pending_amount), 0),
+      balance.theyOweMe,
+    );
   }
   if (amount > roundCurrency(pending)) throw new Error('Repayment cannot exceed the selected outstanding balance.');
   const now = new Date().toISOString();
@@ -734,7 +800,7 @@ export function recordRepayment(input: RecordRepaymentInput): Repayment {
 
   for (const participant of targets) {
     if (remaining <= 0) break;
-    const cap = Math.max(0, participant.pending_amount - contributionFor(participant));
+    const cap = Math.max(0, participant.pending_amount);
     const applied = Math.min(remaining, cap);
     participant.paid_amount = roundCurrency(participant.paid_amount + applied);
     participant.pending_amount = roundCurrency(participant.pending_amount - applied);
@@ -777,28 +843,33 @@ export function listAllRepayments(): Repayment[] {
 export function calculateFriendBalance(friendId: string): FriendBalance {
   const db = load();
   const friend = db.friends.find((f) => f.id === friendId)!;
-  const parts = db.expenseParticipants.filter((p) => p.friend_id === friendId);
-  const friendExpenses = db.expenses.filter((expense) => parts.some((p) => p.expense_id === expense.id));
-  const totalPaidByYou = roundCurrency(friendExpenses.reduce((sum, expense) => {
-    const part = parts.find((candidate) => candidate.expense_id === expense.id);
-    if (!part || payerType(expense) === 'friend') return sum;
-    return sum + Math.max(0, part.share_amount - amountPaidBy(expense, friendId));
-  }, 0));
+  // Include expenses where the friend paid but was not a participant:
+  // previously those were in the ledger but missing from the balance.
+  const friendExpenses = db.expenses.filter((expense) =>
+    db.expenseParticipants.some((p) => p.expense_id === expense.id && p.friend_id === friendId)
+    || amountPaidBy(expense, friendId) > 0);
+  const positions = friendExpenses.map((expense) =>
+    expenseFriendPosition(expense, db.expenseParticipants.filter((p) => p.expense_id === expense.id), friendId));
+  const totalPaidByYou = roundCurrency(positions.reduce((sum, pos) => sum + pos.theyOwe, 0));
   const receivedRepayments = roundCurrency(db.repayments
     .filter((repayment) => repayment.friend_id === friendId && repayment.direction !== 'to_friend')
     .reduce((sum, repayment) => sum + repayment.amount, 0));
   const totalRepaid = roundCurrency(Math.min(totalPaidByYou, receivedRepayments));
-  const theyOweMe = roundCurrency(Math.max(0, totalPaidByYou - totalRepaid));
-  const friendPaidForMe = roundCurrency(friendExpenses.reduce((sum, expense) => {
-    if (payerType(expense) === 'me') return sum;
-    const friendPaid = amountPaidBy(expense, friendId);
-    return sum + Math.min(expense.owner_share, friendPaid);
-  }, 0));
+  const friendPaidForMe = roundCurrency(positions.reduce((sum, pos) => sum + pos.iOwe, 0));
   const paidBackToFriend = roundCurrency(db.repayments
     .filter((repayment) => repayment.friend_id === friendId && repayment.direction === 'to_friend')
     .reduce((sum, repayment) => sum + repayment.amount, 0));
-  const iOweThem = roundCurrency(Math.max(0, friendPaidForMe - paidBackToFriend));
-  const netBalance = roundCurrency(theyOweMe - iOweThem);
+  // Over-repayment is credit, not vanished money: if the friend repaid more
+  // than they owed (e.g. the expense was later deleted), the excess is owed
+  // back to them. Ledger/export already showed that credit; the balance
+  // clamped it away, so the three disagreed and a new expense silently
+  // absorbed the credit while still accepting a fresh repayment.
+  const grossTheyOwe = roundCurrency(totalPaidByYou - receivedRepayments);
+  const grossIOwe = roundCurrency(friendPaidForMe - paidBackToFriend);
+  const netBalance = roundCurrency(grossTheyOwe - grossIOwe);
+  const bothLegsOpen = grossTheyOwe >= 0 && grossIOwe >= 0;
+  const theyOweMe = bothLegsOpen ? grossTheyOwe : roundCurrency(Math.max(0, netBalance));
+  const iOweThem = bothLegsOpen ? grossIOwe : roundCurrency(Math.max(0, -netBalance));
   const pending = Math.max(0, netBalance);
 
   const expenseDates = friendExpenses.map((e) => e.expense_date + 'T' + e.expense_time);
@@ -835,10 +906,6 @@ function expensePayments(expense: Expense): ExpensePaymentContribution[] {
     : [{ id: `${expense.id}-legacy-owner-payment`, payer_id: 'owner', amount: expense.total_amount }];
 }
 
-function payerType(expense: Expense): ExpensePayerType {
-  return expense.payer_type || 'me';
-}
-
 function amountPaidBy(expense: Expense, payerId: string) {
   return roundCurrency(expensePayments(expense)
     .filter((payment) => payment.payer_id === payerId)
@@ -865,17 +932,22 @@ export function calculateSpendingSummary(fromDate: string, toDate: string): Spen
     .filter((payment) => payment.payer_id !== 'owner')
     .reduce((inner, payment) => inner + payment.amount, 0), 0));
   const myActualSpending = roundCurrency(expenses.reduce((sum, expense) => sum + expense.owner_share, 0));
-  const spentForFriends = roundCurrency(expenses.reduce((sum, expense) => {
-    const friendShare = expense.recoverable_amount;
-    const friendPaid = roundCurrency(expensePayments(expense)
-      .filter((payment) => payment.payer_id !== 'owner')
-      .reduce((inner, payment) => inner + payment.amount, 0));
-    return sum + (payerType(expense) === 'me' ? friendShare : Math.max(0, friendShare - friendPaid));
-  }, 0));
-  const paidByFriendsForMe = roundCurrency(expenses.reduce((sum, expense) => {
-    const friendPaid = totalPaidByFriendsForExpense(expense);
-    return sum + Math.min(expense.owner_share, friendPaid);
-  }, 0));
+  const db = load();
+  const positionSums = expenses.map((expense) => {
+    const parts = db.expenseParticipants.filter((part) => part.expense_id === expense.id);
+    const friendIds = new Set<string>(parts.map((part) => part.friend_id));
+    expensePayments(expense).forEach((payment) => { if (payment.payer_id !== 'owner') friendIds.add(payment.payer_id); });
+    let theyOwe = 0;
+    let iOwe = 0;
+    friendIds.forEach((friendId) => {
+      const position = expenseFriendPosition(expense, parts, friendId);
+      theyOwe = roundCurrency(theyOwe + position.theyOwe);
+      iOwe = roundCurrency(iOwe + position.iOwe);
+    });
+    return { theyOwe, iOwe };
+  });
+  const spentForFriends = roundCurrency(positionSums.reduce((sum, pos) => sum + pos.theyOwe, 0));
+  const paidByFriendsForMe = roundCurrency(positionSums.reduce((sum, pos) => sum + pos.iOwe, 0));
   const categoryMap = new Map<Expense['category'], number>();
   expenses.forEach((expense) => categoryMap.set(expense.category, roundCurrency((categoryMap.get(expense.category) || 0) + expense.owner_share)));
   return {
@@ -887,20 +959,37 @@ export function calculateSpendingSummary(fromDate: string, toDate: string): Spen
     spentForFriends,
     paidByFriendsForMe,
     personalExpenses: roundCurrency(expenses.filter((expense) => expense.owner_share > 0 && expense.recoverable_amount === 0).reduce((sum, expense) => sum + expense.owner_share, 0)),
-    netPersonalSpending: roundCurrency(myActualSpending - paidByFriendsForMe),
+    // Personal spending is the owner's share regardless of who paid at
+    // purchase time; subtracting friend-paid amounts made the same expense
+    // report 0 when a friend paid and the full share when the owner paid.
+    netPersonalSpending: myActualSpending,
     categoryBreakdown: [...categoryMap.entries()].map(([category, amount]) => ({ category, amount })),
   };
 }
 
-function totalPaidByFriendsForExpense(expense: Expense) {
-  return roundCurrency(expensePayments(expense)
-    .filter((payment) => payment.payer_id !== 'owner')
-    .reduce((sum, payment) => sum + payment.amount, 0));
-}
-
 export function calculateGroupBalance(groupId: string): number {
-  const members = getGroupMembers(groupId);
-  return roundCurrency(members.reduce((s, m) => s + calculateFriendBalance(m.id).pending, 0));
+  // Only this group's expenses count. Summing members' overall pending
+  // balances made a group show debts from unrelated expenses and ignored
+  // amounts the owner owes members.
+  const db = load();
+  const groupExpenses = db.expenses.filter((expense) => expense.group_id === groupId);
+  const groupExpenseIds = new Set(groupExpenses.map((expense) => expense.id));
+  let net = 0;
+  for (const expense of groupExpenses) {
+    const parts = db.expenseParticipants.filter((part) => part.expense_id === expense.id);
+    const friendIds = new Set<string>(parts.map((part) => part.friend_id));
+    expensePayments(expense).forEach((payment) => { if (payment.payer_id !== 'owner') friendIds.add(payment.payer_id); });
+    friendIds.forEach((friendId) => {
+      const position = expenseFriendPosition(expense, parts, friendId);
+      net = roundCurrency(net + position.theyOwe - position.iOwe);
+    });
+  }
+  db.repayments
+    .filter((repayment) => repayment.expense_id && groupExpenseIds.has(repayment.expense_id))
+    .forEach((repayment) => {
+      net = roundCurrency(net + (repayment.direction === 'to_friend' ? repayment.amount : -repayment.amount));
+    });
+  return net;
 }
 
 export function calculateProportionalAdjustment(amount: number, weights: number[]): number[] {
@@ -932,36 +1021,26 @@ export function friendLedger(friendId: string): LedgerEntry[] {
   const db = load();
   const entries: LedgerEntry[] = [];
 
-  const participantRows = db.expenseParticipants.filter((p) => p.friend_id === friendId);
-  for (const part of participantRows) {
-    const expense = db.expenses.find((e) => e.id === part.expense_id);
-    if (!expense) continue;
-    // A friend-paid expense is recorded on the "advanced for me" side below,
-    // not as an amount they owe us.
-    if (payerType(expense) === 'friend') continue;
-    const contributed = amountPaidBy(expense, friendId);
-    // Gross share minus what the friend contributed at purchase time. Received
-    // repayments are listed as separate ledger rows, so subtracting them here
-    // as well (pending_amount) would double-count.
-    const owed = roundCurrency(Math.max(0, part.share_amount - contributed));
-    if (owed > 0) {
+  // One position per expense from the shared allocation helper, so the
+  // ledger, balance and export can never disagree. Includes payer-only
+  // expenses. Received repayments are separate rows below.
+  for (const expense of db.expenses) {
+    const parts = db.expenseParticipants.filter((p) => p.expense_id === expense.id);
+    const isParticipant = parts.some((p) => p.friend_id === friendId);
+    if (!isParticipant && amountPaidBy(expense, friendId) <= 0) continue;
+    const position = expenseFriendPosition(expense, parts, friendId);
+    const part = parts.find((p) => p.friend_id === friendId);
+    if (position.theyOwe > 0) {
       entries.push({
         id: uid(), kind: 'expense', date: expense.expense_date, time: expense.expense_time,
-        title: buildLedgerTitle(expense), amount: owed, sign: 1, runningBalance: 0, status: part.status, refId: expense.id,
+        title: buildLedgerTitle(expense), amount: position.theyOwe, sign: 1, runningBalance: 0,
+        status: part?.status, refId: expense.id,
       });
     }
-  }
-
-  // Money this friend advanced toward the user's own share is money we owe
-  // them, so it reduces the running balance (sign -1).
-  for (const expense of db.expenses) {
-    if (payerType(expense) === 'me') continue;
-    const friendPaid = amountPaidBy(expense, friendId);
-    const advancedForMe = roundCurrency(Math.min(expense.owner_share, friendPaid));
-    if (advancedForMe > 0) {
+    if (position.iOwe > 0) {
       entries.push({
         id: uid(), kind: 'expense', date: expense.expense_date, time: expense.expense_time,
-        title: `Advanced for you — ${buildLedgerTitle(expense)}`, amount: advancedForMe, sign: -1,
+        title: `Advanced for you — ${buildLedgerTitle(expense)}`, amount: position.iOwe, sign: -1,
         runningBalance: 0, status: undefined, refId: expense.id,
       });
     }

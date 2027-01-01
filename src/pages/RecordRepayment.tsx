@@ -26,7 +26,10 @@ export function RecordRepayment() {
   const [pickerOpen, setPickerOpen] = useState(!friendId);
 
   const balance = friendId ? calculateFriendBalance(friendId) : null;
-  const pendingExpenses = friendId ? listExpensesForFriend(friendId).filter((e) => e.status !== 'settled') : [];
+  const pendingExpenses = friendId
+    ? listExpensesForFriend(friendId).filter((e) => getExpenseParticipants(e.id)
+        .some((participant) => participant.friend_id === friendId && participant.pending_amount > 0))
+    : [];
 
   const amountNum = parseFloat(amount) || 0;
   const maxAmount = direction === 'to_friend' ? (balance?.iOweThem ?? 0) : (balance?.pending ?? 0);
@@ -56,7 +59,7 @@ export function RecordRepayment() {
     return (
       <div className="px-4 pt-6 safe-top">
         <div className="flex items-center gap-3 mb-6">
-          <button onClick={() => navigate(-1)} className="w-9 h-9 rounded-full bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-center" aria-label="Go back">
+          <button onClick={() => navigate(-1)} className="w-11 h-11 rounded-full bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-center" aria-label="Go back">
             <ArrowLeft size={18} />
           </button>
           <h1 className="font-semibold text-lg">Record Repayment</h1>
@@ -87,7 +90,7 @@ export function RecordRepayment() {
   return (
     <div className="px-4 pt-6 pb-8 safe-top">
       <div className="flex items-center gap-3 mb-6">
-        <button onClick={() => setPickerOpen(true)} className="w-9 h-9 rounded-full bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-center" aria-label="Choose friend">
+        <button onClick={() => setPickerOpen(true)} className="w-11 h-11 rounded-full bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-center" aria-label="Choose friend">
           <ArrowLeft size={18} />
         </button>
         <Avatar name={friend?.name || ''} size={36} />

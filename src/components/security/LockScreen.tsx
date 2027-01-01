@@ -68,7 +68,7 @@ export function LockScreen() {
       await unlockWithPin(pin);
     } catch (caught) {
       if (caught instanceof SecurityServiceError) {
-        if (caught.retryAfter > 0) setRetryUntil(Date.now() + caught.retryAfter * 1000);
+        if (caught.retryAfter > 0) { setNow(Date.now()); setRetryUntil(Date.now() + caught.retryAfter * 1000); }
         setMessage(caught.message);
       } else setMessage('Incorrect PIN.');
     } finally {

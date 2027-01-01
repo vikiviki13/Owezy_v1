@@ -1,5 +1,7 @@
 # Owezy — Project Bug Report
 
+> **2026-12-28 QA update:** every item below was re-verified against `chore/owezy-design-system-a11y-parity`. Fixes and current status are tracked in `qa-reports/BUG-REPORT.md`; this file is kept as the original 2026-09-23 audit record.
+
 **Analyzed:** 2026-09-23  
 **Basis:** Full source review (`src/`, `services/`, `supabase/`), `tsc -b`, `vite build`, `vitest run`, `oxlint`.
 

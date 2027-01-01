@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, MessageCircle, Copy, Share2 } from 'lucide-react';
 import { calculateStatement, getFriend } from '../lib/db';
 import { formatCurrency, formatDateShort, todayDate } from '../lib/utils';
-import { dateToIso, shiftIsoDate } from '../lib/expenseDraft';
+import { shiftIsoDate, shiftIsoMonths } from '../lib/expenseDraft';
 import { buildStatementMessage, copyToClipboard, nativeShare, shareToWhatsApp } from '../lib/share';
 import { useToast } from '../components/ToastContext';
 
@@ -19,10 +19,7 @@ function presetRange(preset: Preset): { from: string; to: string } {
       const lastMonthEnd = shiftIsoDate(monthStart, -1);
       return { from: `${lastMonthEnd.slice(0, 7)}-01`, to: lastMonthEnd };
     }
-    case '3months': {
-      const [year, month, day] = to.split('-').map(Number);
-      return { from: dateToIso(new Date(year, month - 1 - 3, day, 12)), to };
-    }
+    case '3months': return { from: shiftIsoMonths(to, -3), to };
     case 'year': return { from: `${to.slice(0, 4)}-01-01`, to };
     case 'all':
       return { from: '2000-01-01', to };
@@ -53,7 +50,7 @@ export function Statement() {
   return (
     <div className="px-4 pt-6 pb-10 safe-top">
       <div className="flex items-center gap-3 mb-6">
-        <button onClick={() => navigate(-1)} className="w-9 h-9 rounded-full bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-center" aria-label="Go back">
+        <button onClick={() => navigate(-1)} className="w-11 h-11 rounded-full bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-center" aria-label="Go back">
           <ArrowLeft size={18} />
         </button>
         <div>

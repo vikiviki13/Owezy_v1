@@ -79,12 +79,13 @@ export function AppUpdatePrompt() {
     };
   }, [checkAllUpdates]);
 
-  // Once the new service worker takes control, reload to run the latest build.
+  // Reload on controller change ONLY when this tab asked for the update.
+  // An unconditional reload loses in-progress form state when another tab
+  // (or an external flow) activates the new service worker.
   useEffect(() => {
     if (!navigator.serviceWorker) return;
     const onControllerChange = () => {
-      if (refreshingRef.current) return;
-      refreshingRef.current = true;
+      if (!refreshingRef.current) return;
       window.location.reload();
     };
     navigator.serviceWorker.addEventListener('controllerchange', onControllerChange);
@@ -124,6 +125,7 @@ export function AppUpdatePrompt() {
         setDismissedVersion(remoteUpdate.version);
       } catch { /* ignore */ }
     }
+    refreshingRef.current = true;
     // Flag the next page load so the boot splash shows "Applying update…".
     try { sessionStorage.setItem('tab_boot_mode', 'updating'); } catch { /* ignore */ }
     try {
@@ -143,6 +145,7 @@ export function AppUpdatePrompt() {
         }, 500);
       }
     } catch {
+      refreshingRef.current = false;
       try { sessionStorage.removeItem('tab_boot_mode'); } catch { /* ignore */ }
       setPhase('failed');
     }

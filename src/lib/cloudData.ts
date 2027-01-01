@@ -149,10 +149,12 @@ export async function initializeCloudData(user: User, legacyDecision?: LegacyMig
   const cached = localStorage.getItem(RUNTIME_DB_KEY);
   const legacy = localStorage.getItem(LEGACY_DB_KEY);
 
-  // Offline with an unassigned legacy copy and no runtime cache: keep the
-  // previous behavior of surfacing a startup error instead of silently
-  // opening with an empty document.
-  if (!serverReadSucceeded && !cached && legacy) {
+  // The cloud read failed and there is no runtime cache to fall back on.
+  // Opening with a freshly-created empty document here is dangerous: the
+  // first sync would treat that empty doc as local truth and push it over
+  // the account's real cloud document, wiping it. Fail closed instead and
+  // let the user retry once connectivity returns.
+  if (!serverReadSucceeded && !cached) {
     throw new SecurityServiceError('offline', "You're offline. Connect to the internet to open your data.");
   }
 
@@ -189,7 +191,11 @@ export async function initializeCloudData(user: User, legacyDecision?: LegacyMig
   // triggers. The fetched copy is passed only to the first sync; later
   // triggers re-fetch on their own.
   await shrinkStoredAvatars();
-  await initializeSync(user.id, serverData as StoredDoc | null);
+  // Only pass the fetched copy as the sync seed when the read actually
+  // succeeded. Passing null after a failed read would be indistinguishable
+  // from "confirmed: no server document" and could push a stale/empty
+  // local cache over the real cloud document. undefined forces a refetch.
+  await initializeSync(user.id, serverReadSucceeded ? (serverData as StoredDoc | null) : undefined);
   // The `friends` table is unique on (owner_id, whatsapp_e164), so the same
   // person stored twice under different ids can only come from the client.
   // Collapse those records on load: each duplicate makes the import screen

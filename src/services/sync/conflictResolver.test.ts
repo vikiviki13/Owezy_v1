@@ -115,6 +115,29 @@ describe('conflict resolver', () => {
     expect(needsPush).toBe(true);
   });
 
+  it('keeps group members and item assignments through a merge (N3)', () => {
+    const group = { id: 'g1', name: 'Trip', created_at: '2026-08-18T09:00:00.000Z', updated_at: '2026-08-18T09:00:00.000Z' };
+    const member = { id: 'gm1', group_id: 'g1', friend_id: 'f1', created_at: '2026-08-18T09:00:00.000Z', updated_at: '2026-08-18T09:00:00.000Z' };
+    const item = { id: 'i1', expense_id: 'e1', name: 'Pizza', amount: 100, created_at: '2026-08-18T09:00:00.000Z', updated_at: '2026-08-18T09:00:00.000Z' };
+    const assignment = { id: 'a1', expense_item_id: 'i1', friend_id: 'f1', share_amount: 100, created_at: '2026-08-18T09:00:00.000Z', updated_at: '2026-08-18T09:00:00.000Z' };
+    const local = doc({
+      groups: [group], groupMembers: [member],
+      expenses: [expense('e1', '2026-08-18T09:00:00.000Z')],
+      expenseItems: [item], expenseItemAssignments: [assignment],
+    });
+    const { merged } = mergeAppData(local, doc({}), NOW_MS);
+    expect(merged.groupMembers).toHaveLength(1);
+    expect(merged.expenseItemAssignments).toHaveLength(1);
+  });
+
+  it('pushes deletion-only changes (N5)', () => {
+    const cloud = doc({ friends: [friend('a', '2026-08-17T09:00:00.000Z')] });
+    const local = doc({ deleted: [{ entityType: 'friend', id: 'a', deletedAt: '2026-08-18T09:00:00.000Z' }] });
+    const { merged, needsPush } = mergeAppData(local, cloud, NOW_MS);
+    expect(merged.friends).toHaveLength(0);
+    expect(needsPush).toBe(true);
+  });
+
   it('expires tombstones after the retention window', () => {
     const local = doc({});
     const cloud = doc({ deleted: [{ entityType: 'friend', id: 'a', deletedAt: '2026-06-01T09:00:00.000Z' }] });

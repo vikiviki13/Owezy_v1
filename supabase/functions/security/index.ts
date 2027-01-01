@@ -96,9 +96,18 @@ function constantTimeEqual(left: string, right: string) {
   return difference === 0;
 }
 
+const COMMON_PINS = new Set([
+  '000000', '111111', '222222', '333333', '444444', '555555', '666666',
+  '777777', '888888', '999999', '123456', '654321', '112233', '121212',
+  '123123', '111222', '123321', '112211', '102030', '159753', '753951',
+]);
+
 function validatePin(pin: unknown) {
   if (typeof pin !== 'string' || !/^\d{6}$/.test(pin)) {
     throw new HttpError(400, 'invalid_pin', 'Use a 6-digit PIN.');
+  }
+  if (COMMON_PINS.has(pin)) {
+    throw new HttpError(400, 'weak_pin', 'That PIN is too easy to guess. Choose a less common 6-digit PIN.');
   }
   return pin;
 }
@@ -116,6 +125,10 @@ async function hashPin(pin: string, encodedSalt?: string, storedConfig?: Record<
 }
 
 function durationMs(value: string) {
+  // 'immediately' must not mean "no server-side idle expiry" (it previously
+  // returned 0, which getGrant treats as unlimited idle for 24h). 60s gives
+  // in-flight requests room while keeping it the strictest setting.
+  if (value === 'immediately') return 60_000;
   if (value === '1m') return 60_000;
   if (value === '5m') return 5 * 60_000;
   if (value === '15m') return 15 * 60_000;
@@ -802,7 +815,16 @@ Deno.serve(async (request) => {
       if (!challenge || challenge.origin !== context.origin || challenge.rp_id !== context.rpID) {
         throw new HttpError(400, 'challenge_expired', 'Device Security setup expired. Please try again.');
       }
-      await admin.from('webauthn_challenges').update({ used_at: new Date().toISOString() }).eq('id', challenge.id);
+      const { data: consumedChallenge, error: consumeError } = await admin
+        .from('webauthn_challenges')
+        .update({ used_at: new Date().toISOString() })
+        .eq('id', challenge.id)
+        .is('used_at', null)
+        .select('id')
+        .maybeSingle();
+      if (consumeError || !consumedChallenge) {
+        throw new HttpError(400, 'challenge_reused', 'This security challenge was already used. Try again.');
+      }
       const verification = await verifyRegistrationResponse({
         response: body.response as never,
         expectedChallenge: challenge.challenge,
@@ -874,7 +896,16 @@ Deno.serve(async (request) => {
       if (!challenge || challenge.origin !== context.origin || challenge.rp_id !== context.rpID) {
         throw new HttpError(400, 'challenge_expired', 'Device verification expired. Please try again.');
       }
-      await admin.from('webauthn_challenges').update({ used_at: new Date().toISOString() }).eq('id', challenge.id);
+      const { data: consumedChallenge, error: consumeError } = await admin
+        .from('webauthn_challenges')
+        .update({ used_at: new Date().toISOString() })
+        .eq('id', challenge.id)
+        .is('used_at', null)
+        .select('id')
+        .maybeSingle();
+      if (consumeError || !consumedChallenge) {
+        throw new HttpError(400, 'challenge_reused', 'This security challenge was already used. Try again.');
+      }
       const { data: credential } = await admin.from('user_authenticators')
         .select('*')
         .eq('user_id', user.id)

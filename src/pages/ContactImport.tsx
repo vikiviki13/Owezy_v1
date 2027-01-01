@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   AlertTriangle,
@@ -161,9 +161,14 @@ export function ContactImport({ initialDraft }: { initialDraft?: ContactImportDr
     return () => window.clearTimeout(timeout);
   }, [completed, continueToExpense, origin, phase]);
 
+  const importingRef = useRef(false);
   const runImport = useCallback(async (itemsToImport: ContactReviewItem[]) => {
-    if (!itemsToImport.length) return;
+    // Re-entrancy guard: a double-tap must not create duplicate friends, and
+    // a rejected batch must land on the result screen, not a stuck spinner.
+    if (!itemsToImport.length || importingRef.current) return;
+    importingRef.current = true;
     setPhase('saving');
+    try {
     const result = await createImportedFriendsBatch(itemsToImport.map((review) => ({
       clientId: review.item.id,
       name: review.item.name.trim(),
@@ -194,6 +199,18 @@ export function ContactImport({ initialDraft }: { initialDraft?: ContactImportDr
     setDraft((value) => value ? { ...value, items: [] } : value);
     await clearContactImportDraft(userId);
     setPhase('success');
+    } catch {
+      const failures = itemsToImport.map((review) => ({
+        clientId: review.item.id,
+        name: review.item.name,
+        reason: 'Import could not be completed. Check your connection and try again.',
+      }));
+      setFailures(Object.fromEntries(failures.map((failure) => [failure.clientId, failure.reason])));
+      setLastFailures(failures);
+      setPhase('result');
+    } finally {
+      importingRef.current = false;
+    }
   }, [completed, userId]);
 
   function requestImport() {

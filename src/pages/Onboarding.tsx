@@ -521,7 +521,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
   }, !showProfile);
 
   function finish() {
-    updateProfile({ full_name: name.trim() || 'You', default_currency: 'INR', onboarding_completed: true });
+    updateProfile({ full_name: name.trim() || 'You', onboarding_completed: true });
     onDone();
   }
 
@@ -649,7 +649,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
 
               {/* Avatar + name area */}
               <div className="flex items-center gap-2.5 mb-3.5">
-                <div className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 border-[1.5px] border-[#a7f3d0]" style={{ background: 'linear-gradient(180deg, #ecfdf5 0%, #d1fae5 100%)' }}>
+                <div className="w-11 h-11 rounded-full flex items-center justify-center shrink-0 border-[1.5px] border-[#a7f3d0]" style={{ background: 'linear-gradient(180deg, #ecfdf5 0%, #d1fae5 100%)' }}>
                   <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--color-primary)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
                     <circle cx="12" cy="7" r="4" />
