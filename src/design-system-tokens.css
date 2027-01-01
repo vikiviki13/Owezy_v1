@@ -1,0 +1,86 @@
+/* Owezy semantic contrast roles. Names mirror the Figma semantic variables. */
+:root {
+  --color-action-primary: #047857;
+  --color-action-primary-hover: #065f46;
+  --color-action-primary-foreground: #ffffff;
+  --color-action-primary-text: #047857;
+  --color-action-primary-text-hover: #065f46;
+  --color-action-danger: #b91c1c;
+  --color-action-danger-foreground: #ffffff;
+  --color-status-success-text: #047857;
+  --color-status-success-surface: #ecfdf5;
+  --color-status-warning-text: #92400e;
+  --color-status-warning-surface: #fffbeb;
+  --color-status-error-text: #b91c1c;
+  --color-status-error-surface: #fef2f2;
+  --color-status-info-text: #075985;
+  --color-status-info-surface: #f0f9ff;
+  --color-success: #047857;
+  --color-warning: #92400e;
+  --color-error: #b91c1c;
+  --color-info: #075985;
+  --color-status-success: var(--color-status-success-text);
+  --color-status-warning: var(--color-status-warning-text);
+  --color-status-error: var(--color-status-error-text);
+  --color-status-info: var(--color-status-info-text);
+}
+.dark {
+  --color-action-primary: #047857;
+  --color-action-primary-hover: #065f46;
+  --color-action-primary-foreground: #ffffff;
+  --color-action-primary-text: #34d399;
+  --color-action-primary-text-hover: #6ee7b7;
+  --color-action-danger: #b91c1c;
+  --color-action-danger-foreground: #ffffff;
+  --color-status-success-text: #6ee7b7;
+  --color-status-success-surface: #052e23;
+  --color-status-warning-text: #fbbf24;
+  --color-status-warning-surface: #422006;
+  --color-status-error-text: #fca5a5;
+  --color-status-error-surface: #450a0a;
+  --color-status-info-text: #7dd3fc;
+  --color-status-info-surface: #082f49;
+  --color-success: #6ee7b7;
+  --color-warning: #fbbf24;
+  --color-error: #fca5a5;
+  --color-info: #7dd3fc;
+  --color-status-success: var(--color-status-success-text);
+  --color-status-warning: var(--color-status-warning-text);
+  --color-status-error: var(--color-status-error-text);
+  --color-status-info: var(--color-status-info-text);
+}
+
+/* High-emphasis mobile action uses the same accessible action role as desktop. */
+.premium-fab {
+  background: var(--color-action-primary) !important;
+  color: var(--color-action-primary-foreground) !important;
+}
+.premium-fab:hover {
+  background: var(--color-action-primary-hover) !important;
+}
+.premium-fab:focus-visible {
+  outline: 3px solid var(--color-action-primary-text);
+  outline-offset: 3px;
+}
+
+/* Legacy primary utilities now resolve to the dedicated contrast-safe roles. */
+[class~="bg-[var(--color-primary)]"] { background-color: var(--color-action-primary) !important; }
+[class~="hover:bg-[var(--color-primary-hover)]"]:hover { background-color: var(--color-action-primary-hover) !important; }
+[class~="text-[var(--color-primary)]"] { color: var(--color-action-primary-text) !important; }
+[class~="border-[var(--color-primary)]"] { border-color: var(--color-action-primary-text) !important; }
+[class~="ring-[var(--color-primary)]"] { --tw-ring-color: var(--color-action-primary-text) !important; }
+
+/* Semantic status surfaces must use their paired foreground token. */
+.text-semantic-success { color: var(--color-status-success-text); }
+.text-semantic-warning { color: var(--color-status-warning-text); }
+.text-semantic-error { color: var(--color-status-error-text); }
+.text-semantic-info { color: var(--color-status-info-text); }
+.bg-semantic-success { background: var(--color-status-success-surface); }
+.bg-semantic-warning { background: var(--color-status-warning-surface); }
+.bg-semantic-error { background: var(--color-status-error-surface); }
+.bg-semantic-info { background: var(--color-status-info-surface); }
+
+@media (prefers-reduced-motion: reduce) {
+  .premium-fab,
+  .premium-fab svg { transition: none !important; }
+}

@@ -1,6 +1,6 @@
 import { ReactNode, useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { Home, Users, LayoutGrid, User, BarChart3, Plus, Receipt, HandCoins, Share2, type LucideIcon } from 'lucide-react';
+import { Home, Users, LayoutGrid, User, BarChart3, Plus, Receipt, HandCoins, Share2, Wallet, type LucideIcon } from 'lucide-react';
 import { usePreferences } from './PreferencesContext';
 import { MAIN_NAV_ORDER, MAIN_NAV_PATHS } from '../lib/navigation';
 import { useSwipeNavigation } from '../hooks/useSwipeNavigation';
@@ -17,7 +17,7 @@ const NAV_ITEMS = MAIN_NAV_ORDER.map(({ path, label }) => ({ to: path, label, ic
 
 const MOBILE_NAV_ITEMS = [...NAV_ITEMS];
 const DESKTOP_NAV_ITEMS = [
-  ...NAV_ITEMS.slice(0, 2), // Home, Friends
+  ...NAV_ITEMS.slice(0, 2),
   { to: '/groups', label: 'Groups', icon: LayoutGrid },
   { to: '/spending-overview', label: 'Spending Overview', icon: BarChart3 },
   { to: '/profile', label: 'Profile', icon: User },
@@ -30,29 +30,37 @@ export function Shell({ children }: { children: ReactNode }) {
   const location = useLocation();
   usePreferences();
   useSwipeNavigation();
-  // Display navigation strictly on the 4 primary app tabs where it is needed:
-  // '/', '/friends', '/groups', '/profile'.
-  // Hide navigation on all forms, detail screens, sub-pages, statements, and settings.
+
   const isMainScreen = MAIN_NAV_PATHS.includes(location.pathname);
   const navDir = (location.state as { navDir?: 'next' | 'prev' } | null)?.navDir;
 
+
+  const isActiveClass = ({ isActive }: { isActive: boolean }) =>
+    `relative flex items-center gap-3.5 px-4 py-3 rounded-2xl text-sm font-semibold transition-all duration-200 ${
+      isActive
+        ? 'bg-[var(--color-action-primary)] text-white shadow-md'
+        : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-secondary)]'
+    }`;
+
   return (
     <div className="min-h-screen flex bg-[var(--color-bg)]">
-      {/* Premium Desktop sidebar */}
       <aside className="hidden md:flex md:flex-col w-72 border-r border-[var(--color-border)] bg-[var(--color-surface)]/80 backdrop-blur-xl px-5 py-7 sticky top-0 h-screen select-none z-30">
         <div className="flex items-center gap-3 px-2 mb-8">
-          <div className="relative group">
-            <div className="absolute -inset-1 rounded-2xl bg-gradient-to-r from-[var(--color-action-primary)] to-emerald-400 opacity-30 blur-sm group-hover:opacity-50 transition" />
-            <img src="/icons/icon-512.png" alt="Owezy" className="relative w-9 h-9 rounded-2xl shadow-md object-contain bg-white dark:bg-zinc-900 p-0.5" />
+          <div
+            className="flex size-10 items-center justify-center rounded-xl border border-[var(--color-border)] bg-[var(--color-primary-soft)] text-[var(--color-action-primary-text)]"
+            aria-hidden="true"
+          >
+            <Wallet size={21} strokeWidth={1.75} />
           </div>
           <div>
-            <span className="font-extrabold text-xl tracking-tight bg-gradient-to-r from-[var(--color-text-primary)] to-[var(--color-primary)] bg-clip-text text-transparent">Owezy</span>
+            <span className="font-extrabold text-xl tracking-tight bg-gradient-to-r from-[var(--color-text-primary)] to-[var(--color-action-primary-text)] bg-clip-text text-transparent">Owezy</span>
             <span className="block text-xs uppercase tracking-wider font-semibold text-[var(--color-text-muted)]">Expense Manager</span>
           </div>
         </div>
 
         {isMainScreen && (
           <button
+            type="button"
             onClick={() => setQuickOpen(true)}
             className="group relative flex items-center justify-center gap-2.5 bg-gradient-to-r from-[var(--color-action-primary)] to-[var(--color-action-primary)] hover:from-[var(--color-action-primary-hover)] hover:to-[var(--color-action-primary-hover)] text-white font-semibold rounded-2xl py-3 px-4 mb-7 shadow-lg shadow-[var(--color-primary)]/25 active:scale-[0.98] transition-all duration-200"
             data-no-swipe
@@ -64,25 +72,19 @@ export function Shell({ children }: { children: ReactNode }) {
           </button>
         )}
 
-        <nav className="flex flex-col gap-1.5 flex-1" data-no-swipe>
+        <nav className="flex flex-col gap-1.5 flex-1" aria-label="Primary navigation" data-no-swipe>
           {DESKTOP_NAV_ITEMS.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
               end={item.to === '/'}
-              className={({ isActive }) =>
-                `relative flex items-center gap-3.5 px-4 py-3 rounded-2xl text-sm font-semibold transition-all duration-200 ${
-                  isActive
-                    ? 'bg-[var(--color-action-primary)] text-white shadow-md shadow-[var(--color-primary)]/20'
-                    : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-secondary)]'
-                }`
-              }
+              className={isActiveClass}
             >
               {({ isActive }) => (
                 <>
-                  <item.icon size={20} className={isActive ? 'text-white' : 'text-[var(--color-text-muted)]'} />
+                  <item.icon size={20} aria-hidden="true" className={isActive ? 'text-white' : 'text-[var(--color-text-muted)]'} />
                   <span className="flex-1">{item.label}</span>
-                  {isActive && <div className="size-1.5 rounded-full bg-white animate-pulse" />}
+                  {isActive && <span className="size-1.5 rounded-full bg-white" aria-hidden="true" />}
                 </>
               )}
             </NavLink>
@@ -104,11 +106,9 @@ export function Shell({ children }: { children: ReactNode }) {
           {children}
         </main>
 
-        {/* Hyper-Modern Shadcn-Style Glass Dock (Displayed ONLY where needed on main screens) */}
         {isMainScreen && (
           <div className="md:hidden premium-dock-container" data-no-swipe>
             <nav className="premium-dock" aria-label="Bottom Navigation">
-              {/* Home & Friends */}
               {MOBILE_NAV_ITEMS.slice(0, 2).map((item) => (
                 <NavLink
                   key={item.to}
@@ -117,22 +117,20 @@ export function Shell({ children }: { children: ReactNode }) {
                   className={({ isActive }) => `premium-tab ${isActive ? 'active' : ''}`}
                   aria-label={item.label}
                 >
-                  <item.icon />
+                  <item.icon aria-hidden="true" />
                   <span>{item.label}</span>
                 </NavLink>
               ))}
-
-              {/* Center Premium Glowing Emerald Action Button */}
               <button
                 type="button"
                 onClick={() => setQuickOpen(true)}
                 className="premium-fab"
-                aria-label="Create New"
+                aria-label="Create new transaction"
+                aria-haspopup="dialog"
+                aria-expanded={quickOpen}
               >
-                <Plus />
+                <Plus aria-hidden="true" />
               </button>
-
-              {/* Groups & Profile */}
               {MOBILE_NAV_ITEMS.slice(2).map((item) => (
                 <NavLink
                   key={item.to}
@@ -141,7 +139,7 @@ export function Shell({ children }: { children: ReactNode }) {
                   className={({ isActive }) => `premium-tab ${isActive ? 'active' : ''}`}
                   aria-label={item.label}
                 >
-                  <item.icon />
+                  <item.icon aria-hidden="true" />
                   <span>{item.label}</span>
                 </NavLink>
               ))}
