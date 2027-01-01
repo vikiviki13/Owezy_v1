@@ -2,10 +2,9 @@ name: Quality checks
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, chore/owezy-design-system-a11y-parity]
   push:
-    branches:
-      - chore/owezy-design-system-a11y-parity
+    branches: [main, chore/owezy-design-system-a11y-parity]
 
 permissions:
   contents: read
@@ -38,4 +37,13 @@ jobs:
         run: npm run build
 
       - name: Run tests
-        run: npm test -- --passWithNoTests
+        run: npm test
+
+      # Production dependencies are a hard gate; the full tree (including
+      # build tooling) is reported without blocking on dev-only findings.
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Audit all dependencies (report only)
+        run: npm audit --audit-level=moderate
+        continue-on-error: true
