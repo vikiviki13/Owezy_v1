@@ -17,5 +17,11 @@ export function startInstallCapture() {
 }
 
 export function getInstallPrompt() { return promptEvent; }
+// A beforeinstallprompt event can only be prompted once; clear it after use
+// so the Install button does not re-invoke a spent prompt.
+export function clearInstallPrompt() {
+  promptEvent = null;
+  listeners.forEach((listener) => listener());
+}
 export function subscribeInstallPrompt(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener); }; }
 export function isStandalone() { return window.matchMedia('(display-mode: standalone)').matches || localStorage.getItem('tab_installed') === '1'; }

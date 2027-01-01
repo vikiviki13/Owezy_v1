@@ -27,7 +27,7 @@ export function HelpSupport() {
   return <SettingsPage title="Help & Support" description="Find answers or get in touch with the Tab team.">
     <SettingsSection title="Help Topics">{HELP_TOPICS.map(([title, answer]) => <details key={title} className="group"><summary className="list-none min-h-14 px-4 py-3 flex items-center gap-3 cursor-pointer"><span className="flex-1 font-medium text-sm">{title}</span><ChevronDown size={17} className="text-[var(--color-text-muted)] transition-transform group-open:rotate-180" /></summary><p className="px-4 pb-4 text-xs leading-5 text-[var(--color-text-secondary)]">{answer}</p></details>)}</SettingsSection>
     <SettingsSection title="Contact">
-      <SupportAction icon={Mail} title="Contact Support" onClick={() => { window.location.href = 'mailto:support@tab.app?subject=Tab%20Support'; }} />
+      <SupportAction icon={Mail} title="Contact Support" onClick={() => { window.location.href = 'mailto:support@owezy.app?subject=Owezy%20Support'; }} />
       <SupportAction icon={MessageCircleQuestion} title="Report a Bug" to="/profile/bug" />
       <SupportAction icon={Send} title="Send Feedback" onClick={() => toast('Thanks—your feedback helps make Tab better')} />
     </SettingsSection>

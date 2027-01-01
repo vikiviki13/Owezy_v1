@@ -57,7 +57,7 @@ export function ExpenseDetail() {
   return (
     <div className="px-4 pt-6 pb-8 safe-top">
       <div className="flex items-center gap-3 mb-6">
-        <button onClick={() => navigate(-1)} className="w-9 h-9 rounded-full bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-center" aria-label="Go back">
+        <button onClick={() => navigate(-1)} className="w-11 h-11 rounded-full bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-center" aria-label="Go back">
           <ArrowLeft size={18} />
         </button>
         <div className="flex-1">
@@ -94,7 +94,7 @@ export function ExpenseDetail() {
               <div className="flex-1">
                 <p className="font-medium text-sm">{f.name}</p>
                 {p.paid_amount > 0 && p.pending_amount > 0 && (
-                  <p className="text-[11px] text-[var(--color-text-muted)]">Received {formatCurrency(p.paid_amount)} · Pending {formatCurrency(p.pending_amount)}</p>
+                  <p className="text-xs text-[var(--color-text-muted)]">Received {formatCurrency(p.paid_amount)} · Pending {formatCurrency(p.pending_amount)}</p>
                 )}
               </div>
               <div className="text-right">
@@ -120,7 +120,7 @@ export function ExpenseDetail() {
         <button onClick={handleShare} className="flex-1 flex items-center justify-center gap-2 bg-[var(--color-surface-secondary)] font-medium rounded-xl py-3">
           <Share2 size={16} /> Share
         </button>
-        <button onClick={() => setConfirmDelete(true)} className="flex-1 flex items-center justify-center gap-2 bg-red-50 text-[var(--color-error)] font-medium rounded-xl py-3">
+        <button onClick={() => setConfirmDelete(true)} className="flex-1 flex items-center justify-center gap-2 bg-[var(--color-error-soft)] text-[var(--color-error)] font-medium rounded-xl py-3">
           <Trash2 size={16} /> Delete
         </button>
       </div>
@@ -130,10 +130,10 @@ export function ExpenseDetail() {
           <div className="absolute inset-0 bg-black/40" onClick={() => setEditOpen(false)} />
           <div className="relative bg-[var(--color-surface)] rounded-2xl p-5 w-full max-w-sm">
             <p className="font-semibold mb-3">Edit Expense Name</p>
-            <input value={editName} onChange={(e) => setEditName(e.target.value)} placeholder="e.g. Barbeque Nation, Taj Hotel, PVR" className="input" autoFocus />
+            <input aria-label="Expense name" value={editName} onChange={(e) => setEditName(e.target.value)} placeholder="e.g. Barbeque Nation, Taj Hotel, PVR" className="input" autoFocus />
             <div className="flex gap-2 mt-4">
               <button onClick={() => setEditOpen(false)} className="flex-1 py-2.5 rounded-xl bg-[var(--color-surface-secondary)] font-medium text-sm">Cancel</button>
-              <button onClick={handleEditSave} className="flex-1 py-2.5 rounded-xl bg-[var(--color-primary)] text-white font-medium text-sm">Save</button>
+              <button onClick={handleEditSave} className="flex-1 py-2.5 rounded-xl bg-[var(--color-action-primary)] text-white font-medium text-sm">Save</button>
             </div>
           </div>
         </div>

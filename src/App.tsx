@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type ComponentType } from 'react';
 import type { User } from '@supabase/supabase-js';
 import { AlertCircle, CloudOff, Database, Wallet } from 'lucide-react';
 import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
@@ -10,32 +10,57 @@ import { useSecurity } from './components/SecurityContext';
 import { AppLockGuard } from './components/AppLockGuard';
 import { LockScreen } from './components/security/LockScreen';
 import { Auth } from './pages/Auth';
-import { Onboarding } from './pages/Onboarding';
 import { Home } from './pages/Home';
 import { Friends } from './pages/Friends';
-import { ContactImport } from './pages/ContactImport';
-import { FriendDetail } from './pages/FriendDetail';
-import { ManageFriend } from './pages/ManageFriend';
-import { AddExpense } from './pages/AddExpense';
-import { RecordRepayment } from './pages/RecordRepayment';
-import { ExpenseDetail } from './pages/ExpenseDetail';
-import { Activity } from './pages/Activity';
-import { SpendingOverview } from './pages/SpendingOverview';
-import { Statement } from './pages/Statement';
-import { Groups } from './pages/Groups';
-import { Profile } from './pages/Profile';
-import { EditProfile } from './pages/settings/EditProfile';
-import { AppearanceSettings, CurrencySettings, DateTimeSettings, LanguageSettings } from './pages/settings/PreferencePages';
-import { DataStorageSettings, ExportDataSettings, InstallAppSettings, NotificationSettings, PaymentReminderSettings, PrivacySettings } from './pages/settings/AccountSettingsPages';
-import { DataSyncSettings } from './pages/settings/DataSyncSettings';
-import { AccountRecoveryPage, AppLockSettings, ChangePinPage, SecurityActivityPage, SecurityDevices, SecuritySettings } from './pages/settings/SecurityPages';
-import { AboutSettings, HelpSupport } from './pages/settings/SupportPages';
-import { BugReportPage } from './pages/settings/BugReportPage';
-import { ShareAppSettings } from './pages/settings/ShareAppPage';
+
+// Route-level code splitting: Auth, the lock path and the two main tabs stay
+// eager (the guard must decide before any private route renders, and a chunk
+// failure must never flash unlocked UI). Everything else — onboarding,
+// contact import, statements, the whole settings/security subtree with
+// pdf-lib and qrcode — loads on demand. The service worker precaches the
+// chunks, so offline navigation still works after install.
+function lazyNamed<P extends object>(load: () => Promise<Record<string, ComponentType<P>>>, name: string) {
+  return lazy(async () => ({ default: (await load())[name] }));
+}
+const Onboarding = lazyNamed(() => import('./pages/Onboarding'), 'Onboarding');
+const ContactImport = lazyNamed(() => import('./pages/ContactImport'), 'ContactImport');
+const FriendDetail = lazyNamed(() => import('./pages/FriendDetail'), 'FriendDetail');
+const ManageFriend = lazyNamed(() => import('./pages/ManageFriend'), 'ManageFriend');
+const AddExpense = lazyNamed(() => import('./pages/AddExpense'), 'AddExpense');
+const RecordRepayment = lazyNamed(() => import('./pages/RecordRepayment'), 'RecordRepayment');
+const ExpenseDetail = lazyNamed(() => import('./pages/ExpenseDetail'), 'ExpenseDetail');
+const Activity = lazyNamed(() => import('./pages/Activity'), 'Activity');
+const SpendingOverview = lazyNamed(() => import('./pages/SpendingOverview'), 'SpendingOverview');
+const Statement = lazyNamed(() => import('./pages/Statement'), 'Statement');
+const Groups = lazyNamed(() => import('./pages/Groups'), 'Groups');
+const Profile = lazyNamed(() => import('./pages/Profile'), 'Profile');
+const EditProfile = lazyNamed(() => import('./pages/settings/EditProfile'), 'EditProfile');
+const AppearanceSettings = lazyNamed(() => import('./pages/settings/PreferencePages'), 'AppearanceSettings');
+const CurrencySettings = lazyNamed(() => import('./pages/settings/PreferencePages'), 'CurrencySettings');
+const DateTimeSettings = lazyNamed(() => import('./pages/settings/PreferencePages'), 'DateTimeSettings');
+const LanguageSettings = lazyNamed(() => import('./pages/settings/PreferencePages'), 'LanguageSettings');
+const DataStorageSettings = lazyNamed(() => import('./pages/settings/AccountSettingsPages'), 'DataStorageSettings');
+const ExportDataSettings = lazyNamed(() => import('./pages/settings/AccountSettingsPages'), 'ExportDataSettings');
+const InstallAppSettings = lazyNamed(() => import('./pages/settings/AccountSettingsPages'), 'InstallAppSettings');
+const NotificationSettings = lazyNamed(() => import('./pages/settings/AccountSettingsPages'), 'NotificationSettings');
+const PaymentReminderSettings = lazyNamed(() => import('./pages/settings/AccountSettingsPages'), 'PaymentReminderSettings');
+const PrivacySettings = lazyNamed(() => import('./pages/settings/AccountSettingsPages'), 'PrivacySettings');
+const DataSyncSettings = lazyNamed(() => import('./pages/settings/DataSyncSettings'), 'DataSyncSettings');
+const AccountRecoveryPage = lazyNamed(() => import('./pages/settings/SecurityPages'), 'AccountRecoveryPage');
+const AppLockSettings = lazyNamed(() => import('./pages/settings/SecurityPages'), 'AppLockSettings');
+const ChangePinPage = lazyNamed(() => import('./pages/settings/SecurityPages'), 'ChangePinPage');
+const SecurityActivityPage = lazyNamed(() => import('./pages/settings/SecurityPages'), 'SecurityActivityPage');
+const SecurityDevices = lazyNamed(() => import('./pages/settings/SecurityPages'), 'SecurityDevices');
+const SecuritySettings = lazyNamed(() => import('./pages/settings/SecurityPages'), 'SecuritySettings');
+const AboutSettings = lazyNamed(() => import('./pages/settings/SupportPages'), 'AboutSettings');
+const HelpSupport = lazyNamed(() => import('./pages/settings/SupportPages'), 'HelpSupport');
+const BugReportPage = lazyNamed(() => import('./pages/settings/BugReportPage'), 'BugReportPage');
+const ShareAppSettings = lazyNamed(() => import('./pages/settings/ShareAppPage'), 'ShareAppSettings');
 import { clearCloudRuntimeState, initializeCloudData, LegacyDataChoiceRequired, stopCloudData, type LegacyMigrationDecision } from './lib/cloudData';
 import { isSupabaseConfigured, supabase } from './lib/supabase';
 import { clearSensitiveLocalData, getProfile, listAllRepayments, listExpenses, listFriends, updateProfile } from './lib/db';
 import { clearUnlockGrant } from './lib/securityService';
+import { clearSyncQueue } from './services/sync/syncQueue';
 import { clearContactImportDraft } from './lib/contactImport';
 import { privateDataErrorMessage } from './lib/safeErrors';
 import { AppUpdatePrompt } from './components/AppUpdatePrompt';
@@ -56,7 +81,14 @@ export default function App() {
     async function activate(nextUser: User | null) {
       if (!nextUser) {
         clearCloudRuntimeState();
-        if (currentUserId) clearUnlockGrant(currentUserId);
+        if (currentUserId) {
+          clearUnlockGrant(currentUserId);
+          // Sign-out must not leave the previous user's plaintext financial
+          // dataset on a shared device. (Initial load has no current user,
+          // so legacy-data migration is unaffected.)
+          clearSensitiveLocalData();
+          clearSyncQueue();
+        }
         void clearContactImportDraft();
         currentUserId = null;
         if (mounted) {
@@ -69,6 +101,7 @@ export default function App() {
       if (currentUserId && currentUserId !== nextUser.id) {
         clearUnlockGrant(currentUserId);
         clearSensitiveLocalData();
+        clearSyncQueue();
         await clearContactImportDraft();
       }
       currentUserId = nextUser.id;
@@ -111,7 +144,7 @@ function AuthenticatedApp({ user }: { user: User }) {
         <HashRouter>
           <Routes>
             <Route path="/unlock" element={<UnlockRoute />} />
-            <Route path="/account-recovery" element={<AccountRecoveryPage />} />
+            <Route path="/account-recovery" element={<Suspense fallback={<LoadingScreen />}><AccountRecoveryPage /></Suspense>} />
             <Route path="*" element={<AppLockGuard><PrivateDataApp user={user} /></AppLockGuard>} />
           </Routes>
         </HashRouter>
@@ -192,7 +225,7 @@ function PrivateDataApp({ user }: { user: User }) {
           <h1 className="text-xl font-bold mt-4">Older data found on this device</h1>
           <p className="text-sm leading-6 text-[var(--color-text-secondary)] mt-2">Import it only if it belongs to the account you just signed into. It will never be attached automatically.</p>
           <div className="rounded-2xl bg-[var(--color-surface-secondary)] p-4 text-xs leading-5 text-[var(--color-text-secondary)] mt-4">Choosing “Start Fresh” removes the unassigned local copy from this browser after a new private account record is created.</div>
-          <button type="button" onClick={() => void resolveLegacyData('import')} className="w-full min-h-12 rounded-xl bg-[var(--color-primary)] text-white font-semibold mt-5">This Is My Data — Import</button>
+          <button type="button" onClick={() => void resolveLegacyData('import')} className="w-full min-h-12 rounded-xl bg-[var(--color-action-primary)] text-white font-semibold mt-5">This Is My Data — Import</button>
           <button type="button" onClick={() => void resolveLegacyData('discard')} className="w-full min-h-12 rounded-xl border border-[var(--color-border)] font-semibold mt-3">Start Fresh</button>
         </section>
       </main>
@@ -200,22 +233,25 @@ function PrivateDataApp({ user }: { user: User }) {
   }
   if (!onboarded) {
     return (
-      <Onboarding onDone={() => {
-        localStorage.setItem(onboardingKey, '1');
-        setOnboarded(true);
-      }} />
+      <Suspense fallback={<LoadingScreen />}>
+        <Onboarding onDone={() => {
+          localStorage.setItem(onboardingKey, '1');
+          setOnboarded(true);
+        }} />
+      </Suspense>
     );
   }
 
   return (
     <>
       {syncError && (
-        <div className="fixed top-0 inset-x-0 z-50 bg-[var(--color-error)] text-white text-xs px-4 py-2 flex items-center justify-center gap-2">
+        <div role="alert" className="fixed top-0 inset-x-0 z-50 bg-[var(--color-error)] text-white text-xs px-4 py-2 flex items-center justify-center gap-2">
           <CloudOff size={14} /> Changes are saved on this device but cloud sync failed.
         </div>
       )}
       <PreferencesProvider>
             <Shell>
+            <Suspense fallback={<div className="min-h-[50vh] grid place-items-center text-sm text-[var(--color-text-muted)]" role="status">Loading…</div>}>
             <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/friends" element={<Friends />} />
@@ -251,7 +287,9 @@ function PrivateDataApp({ user }: { user: User }) {
             <Route path="/profile/bug" element={<BugReportPage />} />
             <Route path="/profile/about" element={<AboutSettings />} />
             <Route path="/profile/share" element={<ShareAppSettings />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
+            </Suspense>
             </Shell>
             <AppUpdatePrompt />
       </PreferencesProvider>
@@ -293,7 +331,7 @@ function StartupError({ message }: { message: string }) {
         <AlertCircle size={32} className="text-[var(--color-error)] mx-auto mb-3" />
         <h1 className="text-xl font-bold mb-2">Could not open your data</h1>
         <p className="text-sm text-[var(--color-text-secondary)] mb-4">{message}</p>
-        <p className="text-xs text-[var(--color-text-muted)]">Check your environment variables and run supabase/schema.sql in the Supabase SQL Editor.</p>
+        <button type="button" onClick={() => window.location.reload()} className="w-full min-h-12 rounded-xl bg-[var(--color-action-primary)] text-white font-semibold">Try Again</button>
       </div>
     </main>
   );

@@ -15,7 +15,7 @@ export function ContactPermissionPrompt({ onAllow, onCancel, onOpenSettings }: C
           Only the contacts you confirm, and the details needed to create those friend entries, are sent to your Owezy account.
         </p>
         <div className="mt-6 grid grid-cols-2 gap-3">
-          <button onClick={onAllow} className="min-h-12 rounded-xl bg-[var(--color-primary)] text-white font-semibold">Allow</button>
+          <button onClick={onAllow} className="min-h-12 rounded-xl bg-[var(--color-action-primary)] text-white font-semibold">Allow</button>
           <button onClick={onOpenSettings} className="min-h-12 rounded-xl border border-[var(--color-border)] font-semibold">Settings</button>
           <button onClick={onCancel} className="min-h-12 rounded-xl border border-[var(--color-border)] font-semibold col-span-2">Not now</button>
         </div>

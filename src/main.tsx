@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import './design-system-tokens.css'
 import App from './App.tsx'
+import { ErrorBoundary } from './components/ErrorBoundary.tsx'
 import { startInstallCapture } from './lib/install.ts'
 
 startInstallCapture()
@@ -10,7 +11,9 @@ startInstallCapture()
 const root = createRoot(document.getElementById('root')!)
 root.render(
   <StrictMode>
-    <App />
+    <ErrorBoundary>
+      <App />
+    </ErrorBoundary>
   </StrictMode>,
 )
 

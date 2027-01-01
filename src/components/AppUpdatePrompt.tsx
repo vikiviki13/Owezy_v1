@@ -79,12 +79,13 @@ export function AppUpdatePrompt() {
     };
   }, [checkAllUpdates]);
 
-  // Once the new service worker takes control, reload to run the latest build.
+  // Reload on controller change ONLY when this tab asked for the update.
+  // An unconditional reload loses in-progress form state when another tab
+  // (or an external flow) activates the new service worker.
   useEffect(() => {
     if (!navigator.serviceWorker) return;
     const onControllerChange = () => {
-      if (refreshingRef.current) return;
-      refreshingRef.current = true;
+      if (!refreshingRef.current) return;
       window.location.reload();
     };
     navigator.serviceWorker.addEventListener('controllerchange', onControllerChange);
@@ -124,6 +125,7 @@ export function AppUpdatePrompt() {
         setDismissedVersion(remoteUpdate.version);
       } catch { /* ignore */ }
     }
+    refreshingRef.current = true;
     // Flag the next page load so the boot splash shows "Applying update…".
     try { sessionStorage.setItem('tab_boot_mode', 'updating'); } catch { /* ignore */ }
     try {
@@ -143,6 +145,7 @@ export function AppUpdatePrompt() {
         }, 500);
       }
     } catch {
+      refreshingRef.current = false;
       try { sessionStorage.removeItem('tab_boot_mode'); } catch { /* ignore */ }
       setPhase('failed');
     }
@@ -182,7 +185,7 @@ export function AppUpdatePrompt() {
             <CheckCircle2 size={18} />
           </span>
           <p className="flex-1 text-sm font-medium">Owezy is ready to work offline</p>
-          <button onClick={dismissOfflineReady} aria-label="Dismiss" className="size-8 rounded-full grid place-items-center hover:bg-[var(--color-surface-secondary)]">
+          <button onClick={dismissOfflineReady} aria-label="Dismiss" className="size-11 shrink-0 rounded-full grid place-items-center hover:bg-[var(--color-surface-secondary)]">
             <X size={16} className="text-[var(--color-text-muted)]" />
           </button>
         </div>
@@ -228,9 +231,9 @@ export function AppUpdatePrompt() {
           )}
 
           {phase === 'failed' ? (
-            <button onClick={() => setPhase('idle')} className="w-full min-h-12 rounded-xl bg-[var(--color-primary)] text-white font-semibold mt-6">Try Again</button>
+            <button onClick={() => setPhase('idle')} className="w-full min-h-12 rounded-xl bg-[var(--color-action-primary)] text-white font-semibold mt-6">Try Again</button>
           ) : (
-            <button onClick={() => void applyUpdate()} disabled={!online} className="w-full min-h-12 rounded-xl bg-[var(--color-primary)] disabled:opacity-40 text-white font-semibold mt-6">
+            <button onClick={() => void applyUpdate()} disabled={!online} className="w-full min-h-12 rounded-xl bg-[var(--color-action-primary)] disabled:opacity-50 text-white font-semibold mt-6">
               Update Now
             </button>
           )}
@@ -259,7 +262,7 @@ export function AppUpdatePrompt() {
               </div>
             </div>
             <div className="flex gap-2 mt-4">
-              <button onClick={() => void applyUpdate()} className="flex-1 min-h-11 rounded-xl bg-[var(--color-primary)] text-white text-sm font-medium">Try Again</button>
+              <button onClick={() => void applyUpdate()} className="flex-1 min-h-11 rounded-xl bg-[var(--color-action-primary)] text-white text-sm font-medium">Try Again</button>
               <button onClick={dismiss} className="flex-1 min-h-11 rounded-xl border border-[var(--color-border)] text-sm font-medium text-[var(--color-text-secondary)]">Later</button>
             </div>
           </>
@@ -283,7 +286,7 @@ export function AppUpdatePrompt() {
                   A new version of Owezy is ready with new features and improvements.
                 </p>
               </div>
-              <button onClick={dismiss} aria-label="Dismiss" className="size-8 rounded-full grid place-items-center hover:bg-[var(--color-surface-secondary)]">
+              <button onClick={dismiss} aria-label="Dismiss" className="size-11 shrink-0 rounded-full grid place-items-center hover:bg-[var(--color-surface-secondary)]">
                 <X size={16} className="text-[var(--color-text-muted)]" />
               </button>
             </div>
@@ -304,7 +307,7 @@ export function AppUpdatePrompt() {
             )}
 
             <div className="flex gap-2 mt-4">
-              <button onClick={() => void applyUpdate()} disabled={!online} className="flex-1 min-h-11 rounded-xl bg-[var(--color-primary)] disabled:opacity-40 text-white text-sm font-medium">
+              <button onClick={() => void applyUpdate()} disabled={!online} className="flex-1 min-h-11 rounded-xl bg-[var(--color-action-primary)] disabled:opacity-50 text-white text-sm font-medium">
                 Update Now
               </button>
               <button onClick={dismiss} className="flex-1 min-h-11 rounded-xl border border-[var(--color-border)] text-sm font-medium text-[var(--color-text-secondary)]">
@@ -318,7 +321,7 @@ export function AppUpdatePrompt() {
               </p>
             ) : (
               incomingNotes && incomingNotes.length > 0 && (
-                <button onClick={() => setShowNotes((v) => !v)} className="w-full text-center text-xs font-medium text-[var(--color-primary)] mt-3 min-h-8">
+                <button onClick={() => setShowNotes((v) => !v)} className="w-full text-center text-xs font-medium text-[var(--color-primary)] mt-3 min-h-11">
                   {showNotes ? 'Hide' : 'What\u2019s New'}
                 </button>
               )

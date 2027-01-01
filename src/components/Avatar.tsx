@@ -6,6 +6,7 @@ export function Avatar({ name, size = 44, src }: { name: string; size?: number; 
   }
   return (
     <div
+      aria-hidden="true"
       className="flex items-center justify-center rounded-full font-semibold text-white shrink-0 select-none"
       style={{ width: size, height: size, background: avatarColor(name), fontSize: size * 0.38 }}
     >

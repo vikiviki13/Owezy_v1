@@ -36,7 +36,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             role="status"
             className="flex items-center gap-2 bg-[#1c1917] text-white text-sm font-medium px-4 py-3 rounded-2xl shadow-lg max-w-sm w-full sm:w-auto animate-sheet-up"
           >
-            <CheckCircle2 size={16} aria-hidden="true" className="text-[var(--color-primary-text)] shrink-0" />
+            <CheckCircle2 size={16} aria-hidden="true" className="text-[var(--color-action-primary-text)] shrink-0" />
             {t.message}
           </div>
         ))}

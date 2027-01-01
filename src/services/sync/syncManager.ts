@@ -38,6 +38,12 @@ let pushTimer: number | undefined = undefined;
 let periodicTimer: number | undefined = undefined;
 let realtimeTimer: number | undefined = undefined;
 let realtimeDirty = false;
+// Incremented whenever sync is stopped or a different user initializes.
+// An in-flight sync captures the generation at start and must abort before
+// writing the cache or pushing if it changed (sign-out / user switch),
+// otherwise the previous account's document can be resurrected locally or
+// merged into the next account.
+let syncGeneration = 0;
 let realtimeUnsub: (() => void) | null = null;
 // Set around window.dispatchEvent inside writeDoc() so the sync manager does
 // not schedule another push in response to its own cache writes (which would
@@ -118,7 +124,7 @@ function shouldSyncNow() {
   return false;
 }
 
-async function pullAndMerge(userId: string, seedCloud?: StoredDoc | null): Promise<{ needsPush: boolean; doc: StoredDoc }> {
+async function pullAndMerge(userId: string, seedCloud: StoredDoc | null | undefined, generation: number): Promise<{ needsPush: boolean; doc: StoredDoc } | null> {
   let cloudRaw: StoredDoc | null;
   if (seedCloud === undefined) {
     const result = await readPrivateData<StoredDoc>(userId);
@@ -128,6 +134,7 @@ async function pullAndMerge(userId: string, seedCloud?: StoredDoc | null): Promi
     // avoid a second network round-trip before the app opens.
     cloudRaw = seedCloud;
   }
+  if (generation !== syncGeneration || activeUserId !== userId) return null;
   const localRaw = readDoc();
   if (!cloudRaw) {
     // No server copy yet: keep the local copy untouched (it will be pushed).
@@ -169,28 +176,30 @@ function emptyDocFor(userId: string): StoredDoc {
 }
 
 async function pushDoc(userId: string, doc: StoredDoc) {
-  try {
-    await writePrivateData(userId, doc as unknown as Record<string, unknown>);
-    return true;
-  } catch (caught) {
-    // Graceful degradation while the deployed Edge Function still rejects the
-    // tombstone section: retry once without tombstones so sync keeps working.
-    if (caught instanceof SecurityServiceError && caught.code === 'invalid_app_data' && (doc.deleted || []).length > 0) {
-      const stripped = { ...doc, deleted: [] };
-      await writePrivateData(userId, stripped as unknown as Record<string, unknown>);
-      return true;
-    }
-    throw caught;
-  }
+  // No tombstone-stripping fallback: silently pushing without tombstones
+  // reported success while deletions never propagated. If the deployed Edge
+  // Function rejects the document, surface the sync error instead (deploy
+  // the current Edge Function before this frontend).
+  await writePrivateData(userId, doc as unknown as Record<string, unknown>);
+  return true;
 }
 
 async function syncOnce(userId: string, seedCloud?: StoredDoc | null) {
-  if (running) return;
+  if (running) {
+    // A change arrived mid-sync (local edit, realtime event, manual sync).
+    // Remember it so a trailing run picks it up instead of the request
+    // being silently dropped with its debounce timer.
+    realtimeDirty = true;
+    return;
+  }
   running = true;
+  const generation = syncGeneration;
   try {
     if (!shouldSyncNow()) return;
     emit(userId, snapshotOf(userId, 'syncing'));
-    const { needsPush, doc } = await pullAndMerge(userId, seedCloud);
+    const merged = await pullAndMerge(userId, seedCloud, generation);
+    if (!merged) return; // signed out / switched user mid-sync: write nothing
+    const { needsPush, doc } = merged;
     if (needsPush) {
       markQueueSyncing();
       await pushDoc(userId, doc);
@@ -202,6 +211,7 @@ async function syncOnce(userId: string, seedCloud?: StoredDoc | null) {
     emit(userId, snapshotOf(userId, 'synced'));
     window.dispatchEvent(new CustomEvent('tab-cloud-synced'));
   } catch (caught) {
+    if (generation !== syncGeneration) return; // stale user: stay silent
     const message = caught instanceof SecurityServiceError ? caught.message : caught instanceof Error ? caught.message : 'Cloud sync failed.';
     const offline = !navigator.onLine || (caught instanceof SecurityServiceError && caught.code === 'network_failure');
     markQueueFailed(message);
@@ -212,9 +222,13 @@ async function syncOnce(userId: string, seedCloud?: StoredDoc | null) {
     running = false;
     // A Realtime event may have arrived while this sync was in flight; run
     // once more so the other device's change is not missed.
-    if (realtimeDirty && activeUserId === userId) {
+    if (realtimeDirty && activeUserId) {
+      // Run for whoever is active now: if the user switched mid-sync, the
+      // new user's initial sync was dropped by the running guard and must
+      // not be lost.
+      const nextUserId = activeUserId;
       realtimeDirty = false;
-      window.setTimeout(() => { if (activeUserId === userId) void syncOnce(userId); }, 150);
+      window.setTimeout(() => { if (activeUserId === nextUserId) void syncOnce(nextUserId); }, 150);
     }
   }
 }
@@ -299,6 +313,7 @@ export async function initializeSync(userId: string, seedCloud?: StoredDoc | nul
 }
 
 export function stopSync() {
+  syncGeneration += 1;
   unwireListeners();
   suppressDbChangedPush = false;
   window.clearTimeout(retryTimer);

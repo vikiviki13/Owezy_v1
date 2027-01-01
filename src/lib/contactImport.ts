@@ -2,6 +2,9 @@ import { Capacitor } from '@capacitor/core';
 import { Contacts } from '@capacitor-community/contacts';
 import type { Friend } from '../types';
 import { uid } from './utils';
+import { normalizePhoneToE164 } from './phone';
+
+export { formatE164, normalizePhoneToE164 } from './phone';
 
 export type ContactImportOrigin = 'friends' | 'expense';
 
@@ -199,37 +202,6 @@ export function createContactImportDraft(
       };
     }),
   };
-}
-
-export function normalizePhoneToE164(value?: string, defaultCallingCode = '91'): string | undefined {
-  const raw = value?.trim();
-  if (!raw) return undefined;
-
-  let digits = raw.replace(/\D/g, '');
-  if (!digits) return undefined;
-
-  let normalized: string;
-  if (raw.startsWith('+')) {
-    normalized = `+${digits}`;
-  } else if (digits.startsWith('00')) {
-    normalized = `+${digits.slice(2)}`;
-  } else if (digits.length === 10) {
-    normalized = `+${defaultCallingCode}${digits}`;
-  } else if (digits.length === 11 && digits.startsWith('0')) {
-    normalized = `+${defaultCallingCode}${digits.slice(1)}`;
-  } else if (digits.startsWith(defaultCallingCode)) {
-    normalized = `+${digits}`;
-  } else {
-    return undefined;
-  }
-
-  return /^\+[1-9]\d{7,14}$/.test(normalized) ? normalized : undefined;
-}
-
-export function formatE164(value?: string) {
-  if (!value) return '';
-  if (/^\+91\d{10}$/.test(value)) return `${value.slice(0, 3)} ${value.slice(3, 8)} ${value.slice(8)}`;
-  return value;
 }
 
 export function selectedPhoneValue(item: ContactImportItem) {

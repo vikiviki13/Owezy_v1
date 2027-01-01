@@ -53,7 +53,7 @@ export function Profile() {
           <h2 className="text-lg font-bold truncate">{profile.full_name}</h2>
           <p className="text-sm text-[var(--color-text-secondary)] truncate mt-0.5">{profile.email || 'Email not added'}</p>
           {profile.phone && <p className="text-sm text-[var(--color-text-secondary)] mt-0.5">{profile.phone}</p>}
-          <Link to="/profile/edit" className="inline-flex items-center gap-1 mt-2 text-sm font-semibold text-[var(--color-primary)] min-h-8">{t('editProfile')} <ChevronRight size={15} /></Link>
+          <Link to="/profile/edit" className="inline-flex items-center gap-1 mt-2 text-sm font-semibold text-[var(--color-primary)] min-h-11">{t('editProfile')} <ChevronRight size={15} /></Link>
         </div>
       </section>
 
@@ -119,7 +119,7 @@ export function Profile() {
         <p className="text-sm leading-6 text-[var(--color-text-secondary)] mb-5">You'll need to sign in again to access your synced data.</p>
         <div className="flex gap-3">
           <button onClick={() => setSignOutOpen(false)} className="flex-1 min-h-12 rounded-xl bg-[var(--color-surface-secondary)] font-semibold">Cancel</button>
-          <button onClick={signOut} disabled={signingOut} className="flex-1 min-h-12 rounded-xl border border-[var(--color-border)] font-semibold text-[var(--color-error)] disabled:opacity-60">{signingOut ? 'Signing out…' : 'Sign Out'}</button>
+          <button onClick={signOut} disabled={signingOut} className="flex-1 min-h-12 rounded-xl border border-[var(--color-border)] font-semibold text-[var(--color-error)] disabled:opacity-50">{signingOut ? 'Signing out…' : 'Sign Out'}</button>
         </div>
       </BottomSheet>
     </div>

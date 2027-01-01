@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   AlertTriangle,
@@ -164,9 +164,14 @@ export function ContactImport({ initialDraft }: { initialDraft?: ContactImportDr
     return () => window.clearTimeout(timeout);
   }, [completed, continueToExpense, origin, phase]);
 
+  const importingRef = useRef(false);
   const runImport = useCallback(async (itemsToImport: ContactReviewItem[]) => {
-    if (!itemsToImport.length) return;
+    // Re-entrancy guard: a double-tap must not create duplicate friends, and
+    // a rejected batch must land on the result screen, not a stuck spinner.
+    if (!itemsToImport.length || importingRef.current) return;
+    importingRef.current = true;
     setPhase('saving');
+    try {
     const result = await createImportedFriendsBatch(itemsToImport.map((review) => ({
       clientId: review.item.id,
       name: review.item.name.trim(),
@@ -197,6 +202,18 @@ export function ContactImport({ initialDraft }: { initialDraft?: ContactImportDr
     setDraft((value) => value ? { ...value, items: [] } : value);
     await clearContactImportDraft(userId);
     setPhase('success');
+    } catch {
+      const failures = itemsToImport.map((review) => ({
+        clientId: review.item.id,
+        name: review.item.name,
+        reason: 'Import could not be completed. Check your connection and try again.',
+      }));
+      setFailures(Object.fromEntries(failures.map((failure) => [failure.clientId, failure.reason])));
+      setLastFailures(failures);
+      setPhase('result');
+    } finally {
+      importingRef.current = false;
+    }
   }, [completed, userId]);
 
   function requestImport() {
@@ -254,12 +271,12 @@ export function ContactImport({ initialDraft }: { initialDraft?: ContactImportDr
           <h1 className="text-2xl font-bold">{plural(completed.length, 'friend')} added</h1>
           <p className="text-[var(--color-text-secondary)] mt-2">They're ready for expenses and payments.</p>
           {origin === 'expense' ? (
-            <button onClick={() => continueToExpense()} className="mt-8 min-h-12 w-full rounded-xl bg-[var(--color-primary)] text-white font-semibold">
+            <button onClick={() => continueToExpense()} className="mt-8 min-h-12 w-full rounded-xl bg-[var(--color-action-primary)] text-white font-semibold">
               Continue to Expense
             </button>
           ) : (
             <div className="mt-8 flex flex-col gap-3">
-              <button onClick={() => finishFriends('friends')} className="min-h-12 rounded-xl bg-[var(--color-primary)] text-white font-semibold">View Friends</button>
+              <button onClick={() => finishFriends('friends')} className="min-h-12 rounded-xl bg-[var(--color-action-primary)] text-white font-semibold">View Friends</button>
               <button onClick={() => finishFriends('expense')} className="min-h-12 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] font-semibold">Add Expense</button>
               <button onClick={() => finishFriends('done')} className="min-h-11 text-sm font-semibold text-[var(--color-text-secondary)]">Done</button>
             </div>
@@ -297,7 +314,7 @@ export function ContactImport({ initialDraft }: { initialDraft?: ContactImportDr
           ))}
         </div>
         {completed.length > 0 && (
-          <button onClick={() => origin === 'expense' ? continueToExpense() : finishFriends('friends')} className="mt-6 min-h-12 w-full rounded-xl bg-[var(--color-primary)] text-white font-semibold">
+          <button onClick={() => origin === 'expense' ? continueToExpense() : finishFriends('friends')} className="mt-6 min-h-12 w-full rounded-xl bg-[var(--color-action-primary)] text-white font-semibold">
             {origin === 'expense' ? `Continue with ${plural(completed.length, 'friend')}` : 'View added friends'}
           </button>
         )}
@@ -324,7 +341,7 @@ export function ContactImport({ initialDraft }: { initialDraft?: ContactImportDr
              <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-[var(--color-primary-soft)] text-[var(--color-primary)]"><Users size={27} /></span>
              <h2 className="text-lg font-bold mt-4">Choose friends from your contacts</h2>
              <p className="text-sm leading-6 text-[var(--color-text-secondary)] mt-2">You can review and edit details before adding.</p>
-             <button onClick={() => void chooseContacts()} disabled={pickerBusy} className="mt-6 min-h-12 px-5 rounded-xl bg-[var(--color-primary)] text-white font-semibold inline-flex items-center gap-2 disabled:opacity-50">
+             <button onClick={() => void chooseContacts()} disabled={pickerBusy} className="mt-6 min-h-12 px-5 rounded-xl bg-[var(--color-action-primary)] text-white font-semibold inline-flex items-center gap-2 disabled:opacity-50">
                {pickerBusy ? <LoaderCircle size={18} className="animate-spin" /> : <Phone size={18} />} Select contacts
              </button>
              {pickerError && <p role="alert" className="text-sm leading-5 text-[var(--color-error)] mt-4">{pickerError}</p>}
@@ -340,7 +357,7 @@ export function ContactImport({ initialDraft }: { initialDraft?: ContactImportDr
              </div>
              <div className="flex gap-2 mt-3 overflow-x-auto pb-1" aria-label="Filter contacts">
                {(['all', 'ready', 'already', 'attention'] as ReviewFilter[]).map((value) => (
-                 <button key={value} onClick={() => setFilter(value)} aria-pressed={filter === value} className={`min-h-10 shrink-0 rounded-full px-4 text-sm font-semibold ${filter === value ? 'bg-[var(--color-text-primary)] text-[var(--color-bg)]' : 'bg-[var(--color-surface-secondary)] text-[var(--color-text-secondary)]'}`}>
+                 <button key={value} onClick={() => setFilter(value)} aria-pressed={filter === value} className={`min-h-11 shrink-0 rounded-full px-4 text-sm font-semibold ${filter === value ? 'bg-[var(--color-text-primary)] text-[var(--color-bg)]' : 'bg-[var(--color-surface-secondary)] text-[var(--color-text-secondary)]'}`}>
                    {value === 'all' ? 'All' : value === 'already' ? 'Already Added' : value === 'attention' ? 'Needs Attention' : 'Ready'}
                  </button>
                ))}
@@ -353,9 +370,9 @@ export function ContactImport({ initialDraft }: { initialDraft?: ContactImportDr
            </div>
 
            <div className="mt-3 grid grid-cols-3 items-center">
-             <button onClick={() => setDraft((value) => value ? { ...value, items: value.items.map((item) => ({ ...item, included: true })) } : value)} className="min-h-10 text-xs sm:text-sm font-semibold text-[var(--color-primary)]">Select All</button>
-             <button onClick={() => setDraft((value) => value ? { ...value, items: value.items.map((item) => ({ ...item, included: false })) } : value)} className="min-h-10 text-xs sm:text-sm font-semibold text-[var(--color-text-secondary)]">Deselect All</button>
-             <button onClick={() => setConfirmClear(true)} className="min-h-10 text-xs sm:text-sm font-semibold text-[var(--color-error)]">Clear Selection</button>
+             <button onClick={() => setDraft((value) => value ? { ...value, items: value.items.map((item) => ({ ...item, included: true })) } : value)} className="min-h-11 text-xs sm:text-sm font-semibold text-[var(--color-primary)]">Select All</button>
+             <button onClick={() => setDraft((value) => value ? { ...value, items: value.items.map((item) => ({ ...item, included: false })) } : value)} className="min-h-11 text-xs sm:text-sm font-semibold text-[var(--color-text-secondary)]">Deselect All</button>
+             <button onClick={() => setConfirmClear(true)} className="min-h-11 text-xs sm:text-sm font-semibold text-[var(--color-error)]">Clear Selection</button>
            </div>
 
            {pickerError && <p role="alert" className="rounded-xl bg-red-50 dark:bg-red-950/40 p-3 text-sm text-[var(--color-error)] mt-2">{pickerError}</p>}
@@ -387,7 +404,7 @@ export function ContactImport({ initialDraft }: { initialDraft?: ContactImportDr
                <button
                  onClick={requestImport}
                  disabled={ready.length === 0 || attention.length > 0 || selectedCount === 0}
-                 className="min-h-12 w-full rounded-xl bg-[var(--color-primary)] px-4 text-white font-semibold disabled:cursor-not-allowed disabled:opacity-40"
+                 className="min-h-12 w-full rounded-xl bg-[var(--color-action-primary)] px-4 text-white font-semibold disabled:cursor-not-allowed disabled:opacity-50"
                >
                  {selectedCount > 0 ? `Add ${plural(ready.length, 'Friend')}` : 'Select friends to add'}
                </button>
@@ -461,7 +478,7 @@ function ContactReviewRow({
     <article className={`rounded-2xl border bg-[var(--color-surface)] p-3.5 ${review.status === 'attention' || review.status === 'failed' ? 'border-amber-300 dark:border-amber-800' : 'border-[var(--color-border)]'} ${!item.included ? 'opacity-60' : ''}`}>
       <div className="flex items-start gap-2.5">
         <button onClick={onToggle} role="checkbox" aria-checked={item.included} aria-label={`${item.included ? 'Deselect' : 'Select'} ${item.name || 'contact'}`} className="-ml-2 -mt-2 grid size-11 shrink-0 place-items-center">
-          <span className={`grid size-5 place-items-center rounded-md border-2 ${item.included ? 'border-[var(--color-primary)] bg-[var(--color-primary)] text-white' : 'border-[var(--color-text-muted)]'}`}>
+          <span className={`grid size-5 place-items-center rounded-md border-2 ${item.included ? 'border-[var(--color-primary)] bg-[var(--color-action-primary)] text-white' : 'border-[var(--color-text-muted)]'}`}>
             {item.included && <Check size={13} strokeWidth={3} />}
           </span>
         </button>
@@ -476,7 +493,7 @@ function ContactReviewRow({
       </div>
 
       {needsFix && !editing && (
-        <button onClick={onEdit} className="mt-3 ml-[54px] min-h-10 px-3 rounded-xl bg-[var(--color-surface-secondary)] text-sm font-semibold inline-flex items-center gap-2">
+        <button onClick={onEdit} className="mt-3 ml-[54px] min-h-11 px-3 rounded-xl bg-[var(--color-surface-secondary)] text-sm font-semibold inline-flex items-center gap-2">
           Fix Details <ChevronDown size={15} />
         </button>
       )}
@@ -553,7 +570,7 @@ function ConfirmDialog({
         <p className="mt-2 text-sm leading-6 text-[var(--color-text-secondary)]">{description}</p>
         <div className="mt-6 grid grid-cols-2 gap-3">
           <button onClick={onCancel} className="min-h-12 rounded-xl border border-[var(--color-border)] font-semibold">Cancel</button>
-          <button onClick={onConfirm} className={`min-h-12 rounded-xl text-white font-semibold ${destructive ? 'bg-[var(--color-error)]' : 'bg-[var(--color-primary)]'}`}>{confirmLabel}</button>
+          <button onClick={onConfirm} className={`min-h-12 rounded-xl text-white font-semibold ${destructive ? 'bg-[var(--color-error)]' : 'bg-[var(--color-action-primary)]'}`}>{confirmLabel}</button>
         </div>
       </div>
     </div>

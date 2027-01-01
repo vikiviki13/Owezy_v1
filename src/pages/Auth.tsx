@@ -23,8 +23,14 @@ export function Auth() {
       setError('Please enter your name.');
       return;
     }
-    if (password.length < 8) {
+    // The 8-character minimum is a sign-up policy. Applying it on sign-in
+    // locks out accounts created before the policy (Supabase minimum is 6).
+    if (mode === 'sign-up' && password.length < 8) {
       setError('Password must contain at least 8 characters.');
+      return;
+    }
+    if (!password) {
+      setError('Please enter your password.');
       return;
     }
     if (password.length > 128) {
@@ -95,7 +101,7 @@ export function Auth() {
             <>
               {/* Floating shield badge — top right */}
               <div
-                className="absolute top-2 right-[48px] w-[34px] h-[34px] bg-[var(--color-primary)] rounded-full flex items-center justify-center z-4"
+                className="absolute top-2 right-[48px] w-[34px] h-[34px] bg-[var(--color-action-primary)] rounded-full flex items-center justify-center z-4"
                 style={{ boxShadow: '0 6px 14px -3px rgba(5,150,105,0.5)', transform: 'rotate(8deg)' }}
               >
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -142,7 +148,7 @@ export function Auth() {
                 {/* Top status */}
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-[5px]">
-                    <div className="w-[6px] h-[6px] bg-[var(--color-primary)] rounded-full" />
+                    <div className="w-[6px] h-[6px] bg-[var(--color-action-primary)] rounded-full" />
                     <span className="text-[9.5px] font-semibold text-[var(--color-text-secondary)]">Cloud Synced</span>
                   </div>
                   <span className="text-[9px] font-semibold text-[var(--color-primary)] bg-[var(--color-primary-soft)] border border-[#d1fae5] px-1.5 py-[2px] rounded">Live</span>
@@ -178,7 +184,7 @@ export function Auth() {
             <>
               {/* Floating star badge — top right */}
               <div
-                className="absolute top-[6px] right-[48px] w-[34px] h-[34px] bg-[var(--color-primary)] rounded-full flex items-center justify-center z-4"
+                className="absolute top-[6px] right-[48px] w-[34px] h-[34px] bg-[var(--color-action-primary)] rounded-full flex items-center justify-center z-4"
                 style={{ boxShadow: '0 6px 14px -3px rgba(5,150,105,0.5)', transform: 'rotate(8deg)' }}
               >
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="#ffffff">
@@ -230,7 +236,7 @@ export function Auth() {
                       <div className="h-1 w-9 bg-[var(--color-surface-secondary)] rounded-[3px]" />
                     </div>
                   </div>
-                  <div className="bg-[var(--color-primary)] rounded-[5px] px-[7px] py-[2px]">
+                  <div className="bg-[var(--color-action-primary)] rounded-[5px] px-[7px] py-[2px]">
                     <span className="text-[9px] font-bold text-white">NEW</span>
                   </div>
                 </div>
@@ -242,13 +248,13 @@ export function Auth() {
                     <span className="text-[9px] font-semibold text-[var(--color-primary)]">10%</span>
                   </div>
                   <div className="h-1 bg-[var(--color-surface-secondary)] rounded-full overflow-hidden">
-                    <div className="h-full w-[10%] bg-[var(--color-primary)] rounded-full" />
+                    <div className="h-full w-[10%] bg-[var(--color-action-primary)] rounded-full" />
                   </div>
                 </div>
 
                 {/* Step dots */}
                 <div className="flex items-center gap-[5px]">
-                  <div className="w-[6px] h-[6px] bg-[var(--color-primary)] rounded-full" />
+                  <div className="w-[6px] h-[6px] bg-[var(--color-action-primary)] rounded-full" />
                   <div className="h-px flex-1 bg-[var(--color-border)]" />
                   <div className="w-[6px] h-[6px] bg-[var(--color-border)] rounded-full" />
                   <div className="h-px flex-1 bg-[var(--color-border)]" />
@@ -350,8 +356,8 @@ export function Auth() {
                   autoComplete={mode === 'sign-in' ? 'current-password' : 'new-password'}
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
-                  placeholder="At least 8 characters"
-                  minLength={8}
+                  placeholder={mode === 'sign-up' ? 'At least 8 characters' : 'Your password'}
+                  minLength={mode === 'sign-up' ? 8 : undefined}
                   maxLength={128}
                   required
                 />
@@ -364,7 +370,7 @@ export function Auth() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] disabled:opacity-60 text-white text-base font-medium rounded-2xl py-4 flex items-center justify-center gap-2"
+              className="w-full bg-[var(--color-action-primary)] hover:bg-[var(--color-action-primary-hover)] disabled:opacity-50 text-white text-base font-medium rounded-2xl py-4 flex items-center justify-center gap-2"
               style={{ boxShadow: '0 4px 12px -2px rgba(5,150,105,0.4), inset 0 1px 0 rgba(255,255,255,0.15)' }}
             >
               {loading ? (

@@ -27,7 +27,10 @@ export function RecordRepayment() {
   const [pickerOpen, setPickerOpen] = useState(!friendId);
 
   const balance = friendId ? calculateFriendBalance(friendId) : null;
-  const pendingExpenses = friendId ? listExpensesForFriend(friendId).filter((e) => e.status !== 'settled') : [];
+  const pendingExpenses = friendId
+    ? listExpensesForFriend(friendId).filter((e) => getExpenseParticipants(e.id)
+        .some((participant) => participant.friend_id === friendId && participant.pending_amount > 0))
+    : [];
 
   const amountNum = parseFloat(amount) || 0;
   const maxAmount = direction === 'to_friend' ? (balance?.iOweThem ?? 0) : (balance?.pending ?? 0);
@@ -57,7 +60,7 @@ export function RecordRepayment() {
     return (
       <div className="px-4 pt-6 safe-top">
         <div className="flex items-center gap-3 mb-6">
-          <button onClick={() => navigate(-1)} className="w-9 h-9 rounded-full bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-center" aria-label="Go back">
+          <button onClick={() => navigate(-1)} className="w-11 h-11 rounded-full bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-center" aria-label="Go back">
             <ArrowLeft size={18} />
           </button>
           <h1 className="font-semibold text-lg">Record Repayment</h1>
@@ -88,7 +91,7 @@ export function RecordRepayment() {
   return (
     <div className="px-4 pt-6 pb-8 safe-top">
       <div className="flex items-center gap-3 mb-6">
-        <button onClick={() => setPickerOpen(true)} className="w-9 h-9 rounded-full bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-center" aria-label="Choose friend">
+        <button onClick={() => setPickerOpen(true)} className="w-11 h-11 rounded-full bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-center" aria-label="Choose friend">
           <ArrowLeft size={18} />
         </button>
         <Avatar name={friend?.name || ''} size={36} />
@@ -99,8 +102,8 @@ export function RecordRepayment() {
       </div>
 
       <div className="flex gap-2 mb-5">
-        <button onClick={() => { setDirection('from_friend'); setMode('general'); }} className={`flex-1 rounded-xl py-2 text-sm font-medium ${direction === 'from_friend' ? 'bg-[var(--color-primary)] text-white' : 'bg-[var(--color-surface-secondary)] text-[var(--color-text-secondary)]'}`}>Received from friend</button>
-        <button onClick={() => { setDirection('to_friend'); setMode('general'); }} className={`flex-1 rounded-xl py-2 text-sm font-medium ${direction === 'to_friend' ? 'bg-[var(--color-primary)] text-white' : 'bg-[var(--color-surface-secondary)] text-[var(--color-text-secondary)]'}`}>Paid to friend</button>
+        <button onClick={() => { setDirection('from_friend'); setMode('general'); }} className={`flex-1 rounded-xl py-2 text-sm font-medium ${direction === 'from_friend' ? 'bg-[var(--color-action-primary)] text-white' : 'bg-[var(--color-surface-secondary)] text-[var(--color-text-secondary)]'}`}>Received from friend</button>
+        <button onClick={() => { setDirection('to_friend'); setMode('general'); }} className={`flex-1 rounded-xl py-2 text-sm font-medium ${direction === 'to_friend' ? 'bg-[var(--color-action-primary)] text-white' : 'bg-[var(--color-surface-secondary)] text-[var(--color-text-secondary)]'}`}>Paid to friend</button>
       </div>
 
       <div className="mb-2">
@@ -128,7 +131,7 @@ export function RecordRepayment() {
           <button
             key={m}
             onClick={() => setMethod(m)}
-            className={`px-3.5 py-2 rounded-xl text-sm font-medium transition-colors ${method === m ? 'bg-[var(--color-primary)] text-white' : 'bg-[var(--color-surface-secondary)] text-[var(--color-text-secondary)]'}`}
+            className={`px-3.5 py-2 rounded-xl text-sm font-medium transition-colors ${method === m ? 'bg-[var(--color-action-primary)] text-white' : 'bg-[var(--color-surface-secondary)] text-[var(--color-text-secondary)]'}`}
           >
             {m}
           </button>
@@ -137,10 +140,10 @@ export function RecordRepayment() {
 
       {direction === 'from_friend' && <p className="text-sm font-medium text-[var(--color-text-secondary)] mb-2">Apply to</p>}
       {direction === 'from_friend' && <div className="flex gap-2 mb-4">
-        <button onClick={() => setMode('general')} className={`flex-1 py-2 rounded-xl text-sm font-medium transition-colors ${mode === 'general' ? 'bg-[var(--color-primary)] text-white' : 'bg-[var(--color-surface-secondary)] text-[var(--color-text-secondary)]'}`}>
+        <button onClick={() => setMode('general')} className={`flex-1 py-2 rounded-xl text-sm font-medium transition-colors ${mode === 'general' ? 'bg-[var(--color-action-primary)] text-white' : 'bg-[var(--color-surface-secondary)] text-[var(--color-text-secondary)]'}`}>
           General repayment
         </button>
-        <button onClick={() => setMode('specific')} className={`flex-1 py-2 rounded-xl text-sm font-medium transition-colors ${mode === 'specific' ? 'bg-[var(--color-primary)] text-white' : 'bg-[var(--color-surface-secondary)] text-[var(--color-text-secondary)]'}`}>
+        <button onClick={() => setMode('specific')} className={`flex-1 py-2 rounded-xl text-sm font-medium transition-colors ${mode === 'specific' ? 'bg-[var(--color-action-primary)] text-white' : 'bg-[var(--color-surface-secondary)] text-[var(--color-text-secondary)]'}`}>
           Specific expense
         </button>
       </div>}

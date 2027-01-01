@@ -39,7 +39,7 @@ export function SpendingOverview() {
   return (
     <div className="px-4 pt-6 pb-10 safe-top">
       <div className="flex items-center gap-3 mb-6">
-        <button onClick={() => navigate(-1)} className="md:hidden w-9 h-9 rounded-full bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-center" aria-label="Back">
+        <button onClick={() => navigate(-1)} className="md:hidden w-11 h-11 rounded-full bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-center" aria-label="Back">
           <ArrowLeft size={18} />
         </button>
         <div>
@@ -50,12 +50,12 @@ export function SpendingOverview() {
 
       <div className="flex gap-2 overflow-x-auto pb-2 mb-4">
         {(['today', 'week', 'month', 'last-month', 'custom'] as Range[]).map((value) => (
-          <button key={value} onClick={() => setRange(value)} className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-medium capitalize ${range === value ? 'bg-[var(--color-primary)] text-white' : 'bg-[var(--color-surface-secondary)] text-[var(--color-text-secondary)]'}`}>
+          <button key={value} onClick={() => setRange(value)} className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-medium capitalize ${range === value ? 'bg-[var(--color-action-primary)] text-white' : 'bg-[var(--color-surface-secondary)] text-[var(--color-text-secondary)]'}`}>
             {value.replace('-', ' ')}
           </button>
         ))}
       </div>
-      {range === 'custom' && <div className="flex gap-2 mb-4"><input type="date" value={customFrom} onChange={(e) => setCustomFrom(e.target.value)} className="input text-xs" /><input type="date" value={customTo} onChange={(e) => setCustomTo(e.target.value)} className="input text-xs" /></div>}
+      {range === 'custom' && <div className="flex gap-2 mb-4"><input type="date" aria-label="From date" value={customFrom} onChange={(e) => setCustomFrom(e.target.value)} className="input text-xs" /><input type="date" aria-label="To date" value={customTo} onChange={(e) => setCustomTo(e.target.value)} className="input text-xs" /></div>}
       <p className="text-xs text-[var(--color-text-muted)] mb-4">{dates[0]} → {dates[1]}</p>
 
       <div className="grid grid-cols-2 gap-3">

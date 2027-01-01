@@ -96,9 +96,18 @@ function constantTimeEqual(left: string, right: string) {
   return difference === 0;
 }
 
+const COMMON_PINS = new Set([
+  '000000', '111111', '222222', '333333', '444444', '555555', '666666',
+  '777777', '888888', '999999', '123456', '654321', '112233', '121212',
+  '123123', '111222', '123321', '112211', '102030', '159753', '753951',
+]);
+
 function validatePin(pin: unknown) {
   if (typeof pin !== 'string' || !/^\d{6}$/.test(pin)) {
     throw new HttpError(400, 'invalid_pin', 'Use a 6-digit PIN.');
+  }
+  if (COMMON_PINS.has(pin)) {
+    throw new HttpError(400, 'weak_pin', 'That PIN is too easy to guess. Choose a less common 6-digit PIN.');
   }
   return pin;
 }
@@ -116,6 +125,10 @@ async function hashPin(pin: string, encodedSalt?: string, storedConfig?: Record<
 }
 
 function durationMs(value: string) {
+  // 'immediately' must not mean "no server-side idle expiry" (it previously
+  // returned 0, which getGrant treats as unlimited idle for 24h). 60s gives
+  // in-flight requests room while keeping it the strictest setting.
+  if (value === 'immediately') return 60_000;
   if (value === '1m') return 60_000;
   if (value === '5m') return 5 * 60_000;
   if (value === '15m') return 15 * 60_000;
@@ -697,6 +710,8 @@ Deno.serve(async (request) => {
       }).eq('user_id', user.id);
       if (error) throw new HttpError(500, 'pin_save_failed', 'The PIN could not be saved.');
       await recordEvent(admin, user.id, profile.pin_hash ? 'pin_changed' : 'pin_created');
+      // Changing the PIN must invalidate grants issued under the old one.
+      await admin.from('app_unlock_sessions').update({ revoked_at: new Date().toISOString() }).eq('user_id', user.id).is('revoked_at', null);
       const grant = await issueGrant(admin, user.id, 'recovery');
       return reply(request, { ok: true, grant });
     }
@@ -723,6 +738,8 @@ Deno.serve(async (request) => {
       }).eq('user_id', user.id);
       if (error) throw new HttpError(500, 'pin_save_failed', 'The PIN could not be changed.');
       await recordEvent(admin, user.id, 'pin_changed');
+      // Grants issued under the old PIN must not survive the change.
+      await admin.from('app_unlock_sessions').update({ revoked_at: new Date().toISOString() }).eq('user_id', user.id).is('revoked_at', null);
       return reply(request, { ok: true });
     }
 
@@ -747,6 +764,7 @@ Deno.serve(async (request) => {
       }).eq('user_id', user.id);
       if (error) throw new HttpError(500, 'pin_save_failed', 'The PIN could not be reset.');
       await recordEvent(admin, user.id, 'account_recovery');
+      await admin.from('app_unlock_sessions').update({ revoked_at: new Date().toISOString() }).eq('user_id', user.id).is('revoked_at', null);
       const grant = await issueGrant(admin, user.id, 'recovery');
       return reply(request, { ok: true, grant });
     }
@@ -802,7 +820,16 @@ Deno.serve(async (request) => {
       if (!challenge || challenge.origin !== context.origin || challenge.rp_id !== context.rpID) {
         throw new HttpError(400, 'challenge_expired', 'Device Security setup expired. Please try again.');
       }
-      await admin.from('webauthn_challenges').update({ used_at: new Date().toISOString() }).eq('id', challenge.id);
+      const { data: consumedChallenge, error: consumeError } = await admin
+        .from('webauthn_challenges')
+        .update({ used_at: new Date().toISOString() })
+        .eq('id', challenge.id)
+        .is('used_at', null)
+        .select('id')
+        .maybeSingle();
+      if (consumeError || !consumedChallenge) {
+        throw new HttpError(400, 'challenge_reused', 'This security challenge was already used. Try again.');
+      }
       const verification = await verifyRegistrationResponse({
         response: body.response as never,
         expectedChallenge: challenge.challenge,
@@ -874,7 +901,16 @@ Deno.serve(async (request) => {
       if (!challenge || challenge.origin !== context.origin || challenge.rp_id !== context.rpID) {
         throw new HttpError(400, 'challenge_expired', 'Device verification expired. Please try again.');
       }
-      await admin.from('webauthn_challenges').update({ used_at: new Date().toISOString() }).eq('id', challenge.id);
+      const { data: consumedChallenge, error: consumeError } = await admin
+        .from('webauthn_challenges')
+        .update({ used_at: new Date().toISOString() })
+        .eq('id', challenge.id)
+        .is('used_at', null)
+        .select('id')
+        .maybeSingle();
+      if (consumeError || !consumedChallenge) {
+        throw new HttpError(400, 'challenge_reused', 'This security challenge was already used. Try again.');
+      }
       const { data: credential } = await admin.from('user_authenticators')
         .select('*')
         .eq('user_id', user.id)
@@ -1000,6 +1036,10 @@ Deno.serve(async (request) => {
       }
       await admin.from('user_authenticators').update({ is_active: false }).eq('id', deviceId).eq('user_id', user.id);
       await recordEvent(admin, user.id, 'webauthn_removed', target.device_name);
+      // A removed device may hold a live grant; revoke all grants so
+      // removal actually cuts access (owner re-unlocks with PIN/other device).
+      await admin.from('app_unlock_sessions').update({ revoked_at: new Date().toISOString() }).eq('user_id', user.id).is('revoked_at', null);
+
       return reply(request, { ok: true });
     }
 

@@ -28,7 +28,7 @@ export function FriendDetail() {
   return (
     <div className="pb-6 safe-top">
       <div className="flex items-center gap-3 px-4 pt-6 mb-5">
-        <button onClick={() => navigate(-1)} className="w-9 h-9 rounded-full bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-center" aria-label="Go back">
+        <button onClick={() => navigate(-1)} className="w-11 h-11 rounded-full bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-center" aria-label="Go back">
           <ArrowLeft size={18} />
         </button>
         <Avatar name={friend.name} size={40} />
@@ -42,7 +42,7 @@ export function FriendDetail() {
         </div>
         <button
           onClick={() => navigate(`/friends/${friend.id}/manage`)}
-          className="w-9 h-9 rounded-full bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-center"
+          className="w-11 h-11 rounded-full bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-center"
           aria-label="Manage friend"
         >
           <MoreHorizontal size={18} />
@@ -53,7 +53,7 @@ export function FriendDetail() {
         <div className="rounded-3xl bg-[var(--color-surface)] border border-[var(--color-border)] p-5 mb-5 shadow-sm">
           <div className="flex items-center justify-between mb-1">
             <p className="text-xs uppercase tracking-wide text-[var(--color-text-muted)] font-medium">Net balance</p>
-            <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${
+            <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
               balance.netBalance > 0
                 ? 'bg-[var(--color-primary-soft)] text-[var(--color-primary)]'
                 : balance.netBalance < 0
@@ -89,7 +89,7 @@ export function FriendDetail() {
               key={t}
               onClick={() => setTab(t)}
               className={`px-4 py-1.5 rounded-full text-sm font-medium capitalize transition-colors ${
-                tab === t ? 'bg-[var(--color-primary)] text-white' : 'bg-[var(--color-surface-secondary)] text-[var(--color-text-secondary)]'
+                tab === t ? 'bg-[var(--color-action-primary)] text-white' : 'bg-[var(--color-surface-secondary)] text-[var(--color-text-secondary)]'
               }`}
             >
               {t}
@@ -162,7 +162,7 @@ function ActionBtn({ icon, label, onClick }: { icon: React.ReactNode; label: str
       className="group flex flex-col items-center gap-1.5 bg-[var(--color-surface-secondary)] rounded-2xl py-3 px-2 hover:bg-[var(--color-primary-soft)] hover:text-[var(--color-primary)] active:scale-95 transition-all duration-200"
     >
       <span className="text-[var(--color-primary)] group-hover:scale-110 transition-transform duration-200">{icon}</span>
-      <span className="text-[11px] font-semibold text-center leading-tight px-1 text-[var(--color-text-secondary)] group-hover:text-[var(--color-primary)] transition-colors">{label}</span>
+      <span className="text-xs font-semibold text-center leading-tight px-1 text-[var(--color-text-secondary)] group-hover:text-[var(--color-primary)] transition-colors">{label}</span>
     </button>
   );
 }
@@ -176,7 +176,7 @@ function Stat({ label, value, highlight, warning }: { label: string; value: stri
           ? 'bg-amber-500/10 border-amber-500/30'
           : 'bg-[var(--color-surface)] border-[var(--color-border)]'
     }`}>
-      <p className="text-[11px] font-medium text-[var(--color-text-muted)] uppercase tracking-wider">{label}</p>
+      <p className="text-xs font-medium text-[var(--color-text-muted)] uppercase tracking-wider">{label}</p>
       <p className={`font-bold amount-tabular text-base mt-1 ${
         highlight
           ? 'text-[var(--color-primary)]'
@@ -202,7 +202,7 @@ function LedgerList({ ledger }: { ledger: ReturnType<typeof friendLedger> }) {
             <p className={`font-semibold amount-tabular ${entry.sign < 0 ? 'text-[var(--color-text-muted)]' : 'text-[var(--color-primary)]'}`}>
               {entry.sign < 0 ? '-' : '+'}{formatCurrency(entry.amount)}
             </p>
-            <p className="text-[11px] text-[var(--color-text-muted)]">Balance {formatCurrency(entry.runningBalance)}</p>
+            <p className="text-xs text-[var(--color-text-muted)]">Balance {formatCurrency(entry.runningBalance)}</p>
           </div>
         </div>
       ))}

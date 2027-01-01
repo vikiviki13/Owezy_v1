@@ -1,6 +1,7 @@
 import { Friend } from '../types';
 import { StatementResult } from './db';
 import { formatCurrency, formatDate, formatDateShort } from './utils';
+import { normalizePhoneToE164 } from './phone';
 
 export function buildStatementMessage(friend: Friend, fromDate: string, toDate: string, stmt: StatementResult): string {
   const lines: string[] = [];
@@ -40,10 +41,18 @@ export function buildReminderMessage(friend: Friend, pending: number): string {
   return `Hey ${friend.name.split(' ')[0]} 👋\nJust sharing the pending amount I have recorded.\nCurrent balance: ${formatCurrency(pending)}.`;
 }
 
+// wa.me requires the full international number. Friends added by hand often
+// store a bare 10-digit local number, so normalize before building the link;
+// an unusable number falls back to WhatsApp's contact picker instead of a
+// dead chat.
+export function buildWhatsAppChatUrl(text: string, phone?: string): string {
+  const e164 = normalizePhoneToE164(phone);
+  const base = e164 ? `https://wa.me/${e164.slice(1)}` : 'https://wa.me/';
+  return `${base}?text=${encodeURIComponent(text)}`;
+}
+
 export function shareToWhatsApp(text: string, phone?: string) {
-  const encoded = encodeURIComponent(text);
-  const base = phone ? `https://wa.me/${phone.replace(/\D/g, '')}` : 'https://wa.me/';
-  window.open(`${base}?text=${encoded}`, '_blank');
+  window.open(buildWhatsAppChatUrl(text, phone), '_blank', 'noopener,noreferrer');
 }
 
 export async function nativeShare(text: string, title: string) {

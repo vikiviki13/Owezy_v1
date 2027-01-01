@@ -8,8 +8,8 @@ function money(value: number, currency: string) {
 }
 
 function balanceText(bundle: ExportBundle, friend: ExportBundle['friends'][number]) {
-  if (friend.amountIOwe > 0) return `You owe ${money(friend.amountIOwe, bundle.currency)}`;
-  if (friend.amountOwedToMe > 0) return `${money(friend.amountOwedToMe, bundle.currency)} owed to you`;
+  if (friend.netBalance < 0) return `You owe ${money(Math.abs(friend.netBalance), bundle.currency)}`;
+  if (friend.netBalance > 0) return `${money(friend.netBalance, bundle.currency)} owed to you`;
   return 'Settled';
 }
 

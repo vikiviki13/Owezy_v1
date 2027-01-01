@@ -19,6 +19,21 @@
 import type { SyncEntityType, Tombstone } from './types';
 import { TOMBSTONE_RETENTION_MS } from './types';
 
+// Postgres jsonb returns object keys in its own order (length, then
+// lexical), while local records keep JS insertion order. Comparing with
+// plain JSON.stringify therefore reports a difference after every cloud
+// round-trip, making needsPush permanently true and sync self-triggering
+// (push -> realtime event -> sync -> push, until the write rate limit).
+// Compare canonical, recursively key-sorted serializations instead.
+export function canonicalStringify(value: unknown): string {
+  if (value === null || typeof value !== 'object') return JSON.stringify(value) ?? 'undefined';
+  if (Array.isArray(value)) return `[${value.map(canonicalStringify).join(',')}]`;
+  const entries = Object.entries(value as Record<string, unknown>)
+    .filter(([, v]) => v !== undefined)
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+  return `{${entries.map(([k, v]) => `${JSON.stringify(k)}:${canonicalStringify(v)}`).join(',')}}`;
+}
+
 type RecordTable = 'friends' | 'groups' | 'groupMembers' | 'expenses' | 'expenseParticipants' | 'expenseItems' | 'expenseItemAssignments' | 'expenseAdjustments' | 'repayments' | 'attachments';
 
 export interface StoredDoc {
@@ -149,12 +164,19 @@ function tableToEntityType(table: RecordTable): SyncEntityType {
 }
 
 function reconcileChildren(doc: StoredDoc) {
-  const parents = new Set(doc.expenses.map((record) => recordId(record)));
+  // Parent IDs must come from each relation's OWN parent table. The previous
+  // version checked every child against expense IDs, which deleted all
+  // group members (group_id) and expense-item assignments (expense_item_id)
+  // on every merge.
+  const parentIds = new Map<RecordTable, Set<string>>();
+  for (const table of RECORD_TABLES) {
+    parentIds.set(table, new Set(doc[table].map((record) => recordId(record))));
+  }
   const parentOf = (table: RecordTable, record: Record<string, unknown>) => {
     const relation = PARENT_TABLE[table];
     if (!relation) return true;
     const parentId = typeof record[relation.key] === 'string' ? record[relation.key] as string : '';
-    return parentId === '' || parents.has(parentId);
+    return parentId === '' || (parentIds.get(relation.table)?.has(parentId) ?? false);
   };
   for (const table of RECORD_TABLES) {
     const relation = PARENT_TABLE[table];
@@ -198,7 +220,7 @@ export function mergeAppData(local: StoredDoc, cloud: StoredDoc, nowMs: number =
 
   const tombstones = mergeTombstones(local.deleted || [], cloud.deleted || [], nowMs);
   result.deleted = tombstones.tombstones;
-  const cloudTombstones = (cloud.deleted || []).map((entry) => `${entry.entityType}:${entry.id}`);
+  const cloudTombstoneAt = new Map((cloud.deleted || []).map((entry) => [`${entry.entityType}:${entry.id}`, entry.deletedAt]));
   void localOnly;
 
   for (const table of RECORD_TABLES) {
@@ -218,15 +240,26 @@ export function mergeAppData(local: StoredDoc, cloud: StoredDoc, nowMs: number =
       if (!id) continue;
       const cloudRecord = cloudById.get(id);
       if (!cloudRecord) return true;
-      if (JSON.stringify(cloudRecord) !== JSON.stringify(record)) return true;
+      if (canonicalStringify(cloudRecord) !== canonicalStringify(record)) return true;
+    }
+    // Deletion-only changes: a cloud record removed locally (tombstone or
+    // child reconciliation) must also trigger a push, otherwise the cloud
+    // keeps it and other devices resurrect it.
+    const mergedIds = new Set(mergedRecords.map((record) => recordId(record)));
+    for (const cloudRecord of cloudRecords) {
+      const id = recordId(cloudRecord);
+      if (id && !mergedIds.has(id)) return true;
     }
     return false;
   }
 
   const needsPush = RECORD_TABLES.some((table) => differsFromCloud(result[table], asArray(cloud[table])))
-    || JSON.stringify(result.profile) !== JSON.stringify(cloud.profile || {})
-    || JSON.stringify(result.preferences) !== JSON.stringify(cloud.preferences || {})
-    || result.deleted.some((entry) => !cloudTombstones.includes(`${entry.entityType}:${entry.id}`));
+    || canonicalStringify(result.profile) !== canonicalStringify(cloud.profile || {})
+    || canonicalStringify(result.preferences) !== canonicalStringify(cloud.preferences || {})
+    || result.deleted.some((entry) => {
+      const cloudDeletedAt = cloudTombstoneAt.get(`${entry.entityType}:${entry.id}`);
+      return !cloudDeletedAt || entry.deletedAt > cloudDeletedAt;
+    });
 
   return { merged: result, needsPush };
 }

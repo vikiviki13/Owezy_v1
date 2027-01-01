@@ -1,8 +1,8 @@
 # UI/UX ISSUES AND IMPROVEMENTS
 
 **Project:** Owezy — Friend Expense Tracker  
-**Last Updated:** 2024-01-XX  
-**Status:** All critical UX issues resolved
+**Last Updated:** 2026-12-28 (superseded — see `qa-reports/`)  
+**Status:** Historical. Current verified status is in `qa-reports/RESPONSIVE-AUDIT.md` and `qa-reports/FINAL-QA-REPORT.md`.
 
 ---
 

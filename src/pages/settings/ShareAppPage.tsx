@@ -91,7 +91,7 @@ export function ShareAppSettings() {
       {canNativeShare && (
         <button
           onClick={() => void handleNativeShare()}
-          className="w-full flex items-center justify-center gap-2 bg-[var(--color-primary)] text-white font-semibold rounded-2xl py-3.5 mb-7"
+          className="w-full flex items-center justify-center gap-2 bg-[var(--color-action-primary)] text-white font-semibold rounded-2xl py-3.5 mb-7"
         >
           <Share2 size={18} /> Share Now
         </button>

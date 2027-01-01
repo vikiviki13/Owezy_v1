@@ -21,6 +21,16 @@ export function shiftIsoDate(date: string, days: number): string {
   return dateToIso(shifted);
 }
 
+// Month arithmetic that clamps to the target month's last day instead of
+// rolling over (31 May minus 3 months is 28/29 Feb, not 3 Mar).
+export function shiftIsoMonths(date: string, months: number): string {
+  const [year, month, day] = date.split('-').map(Number);
+  const target = new Date(year, month - 1 + months, 1, 12);
+  const lastDay = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
+  target.setDate(Math.min(day, lastDay));
+  return dateToIso(target);
+}
+
 export function expenseDateLabel(date: string, currentDate = todayDate()): string {
   if (date === currentDate) return `Today, ${formatDate(date)}`;
   if (date === shiftIsoDate(currentDate, -1)) return `Yesterday, ${formatDate(date)}`;
