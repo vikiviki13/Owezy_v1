@@ -26,7 +26,7 @@ export default defineConfig({
       // in-app prompt never fires. 'prompt' lets the UI ask the user to update
       // and surface the release notes instead.
       registerType: 'prompt',
-      includeAssets: ['icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-512-maskable.png'],
+      includeAssets: ['favicon.svg'],
       manifest: {
         name: 'Owezy — Friend Expense Tracker',
         short_name: 'Owezy',

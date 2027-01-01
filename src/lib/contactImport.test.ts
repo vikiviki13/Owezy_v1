@@ -5,6 +5,7 @@ import {
   clearContactImportDraft,
   createContactImportDraft,
   loadContactImportDraft,
+  mapNativeContactRecords,
   normalizePhoneToE164,
   saveContactImportDraft,
 } from './contactImport';
@@ -39,6 +40,48 @@ function friend(overrides: Partial<Friend>): Friend {
     ...overrides,
   };
 }
+
+describe('native contact mapping', () => {
+  it('maps native contact names, multiple phone numbers and emails into the review draft format', () => {
+    const contacts = mapNativeContactRecords([
+      {
+        displayName: 'Arun Kumar',
+        name: { display: 'Arun Kumar', given: 'Arun', family: 'Kumar' },
+        phones: [{ number: '+91 98765 43210' }, { number: '99887 66554' }],
+        emails: [{ address: 'arun@example.com' }],
+      },
+      {
+        name: { given: 'Meena', middle: 'R', family: 'Devi' },
+        phones: [{ number: '91234 56789' }],
+      },
+      { displayName: 'No phone contact', phones: [] },
+    ]);
+
+    expect(contacts).toEqual([
+      {
+        name: ['Arun Kumar'],
+        tel: ['+91 98765 43210', '99887 66554'],
+        email: ['arun@example.com'],
+      },
+      { name: ['Meena R Devi'], tel: ['91234 56789'], email: [] },
+    ]);
+  });
+
+  it('can create an import draft from a native contact record', () => {
+    const [contact] = mapNativeContactRecords([{
+      displayName: 'Arun Kumar',
+      phones: [{ number: '98765 43210' }],
+    }]);
+    const draft = createContactImportDraft([contact], 'friends', 'user-1');
+
+    expect(draft.items[0]).toMatchObject({
+      name: 'Arun Kumar',
+      included: true,
+      phones: [{ value: '98765 43210' }],
+    });
+    expect(classifyContactDraft(draft.items, [])[0].status).toBe('ready');
+  });
+});
 
 describe('contact import validation', () => {
   it('normalizes common Indian phone formats to E.164', () => {

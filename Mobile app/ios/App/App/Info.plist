@@ -4,6 +4,8 @@
 <dict>
   <key>CAPACITOR_DEBUG</key>
 	<string>$(CAPACITOR_DEBUG)</string>
+	<key>NSContactsUsageDescription</key>
+	<string>Owezy uses your contacts so you can choose people to add as friends. Only the contacts you confirm are added to your Owezy account.</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
