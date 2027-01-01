@@ -1,0 +1,49 @@
+name: Quality checks
+
+on:
+  pull_request:
+    branches: [main, chore/owezy-design-system-a11y-parity]
+  push:
+    branches: [main, chore/owezy-design-system-a11y-parity]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build
+        run: npm run build
+
+      - name: Run tests
+        run: npm test
+
+      # Production dependencies are a hard gate; the full tree (including
+      # build tooling) is reported without blocking on dev-only findings.
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Audit all dependencies (report only)
+        run: npm audit --audit-level=moderate
+        continue-on-error: true
