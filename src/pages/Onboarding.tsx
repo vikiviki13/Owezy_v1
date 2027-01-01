@@ -54,7 +54,7 @@ function PayIllustration() {
         style={{ transform: 'rotate(-6deg)' }}
       >
         <div
-          className="bg-[var(--color-primary-soft)] border border-[#a7f3d0] rounded-[10px] px-2.5 py-1.5 flex items-center gap-1.5"
+          className="bg-[var(--color-primary-soft)] border border-[#a7f3d0] rounded-[10px] px-2.5 py-1.5 flex items-center gap-1.5 min-h-11"
           style={{ boxShadow: '0 6px 14px -4px rgba(5,150,105,0.18)' }}
         >
           <div className="w-1.5 h-1.5 bg-[var(--color-action-primary)] rounded-full" />

@@ -9,3 +9,5 @@
 7. StatusBadge/Toast/ExpenseDetail/SettingsUI dark surfaces.
 8. overflow-x clip guard.
 Before/after: dark CTAs white-on-#10b981 (2.54:1) -> white-on-#047857 (5.48:1); forced theme now matches dark: surfaces; muted timestamps readable in dark; inputs visibly focus-ringed like buttons.
+9. Cascade-layer fix: .input moved to @layer components so pl-10/w-28/rounded-l-none utilities win; .safe-top/.safe-bottom now calc(base + env) instead of overriding page padding to env-only.
+10. Dock fits 360px (tighter inactive tabs under 430px); color-scheme light/dark for native controls; Toast role=status; EditProfile fixed bar md:left-72 aligned to sidebar; Avatar initials aria-hidden; WhatsApp button contrast; chip/text-action 44px sweep.

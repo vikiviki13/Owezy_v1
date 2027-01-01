@@ -9,3 +9,6 @@
 - Remove-friend chip had no accessible name beyond name+X icon. FIXED aria-label.
 - Deferred: notification prefs with no scheduler, fake permission controls, legal-link 404s (from QA pass), Auth/Onboarding illustration palette, full Button/TextField migration (PR #3 primitives, adoption 9 usages/2 pages).
 - Navigation IA is sound: 4-tab dock mobile, sidebar desktop, HashRouter; NavLink supplies aria-current.
+- Cascade-layer bug: unlayered .safe-top/.input overrode Tailwind utilities (top padding lost, search icon overlap, w-28 ignored). FIXED.
+- Dock overflow at 360px. FIXED tighter tabs <430px.
+- Remaining deferred: custom dialogs outside BottomSheet (ExpenseDetail edit/delete, Contact confirm, Lock reset, Reauth, SecuritySetup, required-update) need shared Dialog primitive with inert background; route-change focus/title; nested main landmarks; decorative Auth/Onboarding illustrations aria-hidden; toast error variant/duration; misleading empty states; calendar grid keyboard; desktop two-column layout.

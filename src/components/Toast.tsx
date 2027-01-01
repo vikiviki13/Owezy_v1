@@ -33,7 +33,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {toasts.map((t) => (
           <div
             key={t.id}
-            className="flex items-center gap-2 bg-[#1c1917] text-white text-sm font-medium px-4 py-3 rounded-2xl shadow-lg max-w-sm w-full sm:w-auto animate-sheet-up"
+            role="status" className="flex items-center gap-2 bg-[#1c1917] text-white text-sm font-medium px-4 py-3 rounded-2xl shadow-lg max-w-sm w-full sm:w-auto animate-sheet-up"
           >
             <CheckCircle2 size={16} className="text-emerald-400 shrink-0" />
             {t.message}

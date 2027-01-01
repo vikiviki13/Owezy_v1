@@ -96,7 +96,7 @@ export function Statement() {
       <div className="flex gap-2 mb-8">
         <button
           onClick={() => { shareToWhatsApp(message, friend.whatsapp_number || friend.phone); }}
-          className="flex-1 flex items-center justify-center gap-2 bg-[#25D366] text-white font-medium rounded-xl py-3 text-sm"
+          className="flex-1 flex items-center justify-center gap-2 bg-[#0f766e] text-white font-medium rounded-xl py-3 text-sm"
         >
           <MessageCircle size={16} /> WhatsApp
         </button>

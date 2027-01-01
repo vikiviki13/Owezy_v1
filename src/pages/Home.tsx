@@ -69,7 +69,7 @@ export function Home() {
       <div className="mb-8">
         <div className="flex items-center justify-between mb-3">
           <h2 className="font-semibold">Friends who owe you</h2>
-          <button onClick={() => navigate('/friends')} className="text-sm text-[var(--color-primary)] font-medium">See all</button>
+          <button onClick={() => navigate('/friends')} className="text-sm text-[var(--color-primary)] font-medium min-h-11 px-2 -mr-2">See all</button>
         </div>
         {owing.length === 0 ? (
           <EmptyState icon={Users2} title="No one owes you anything yet." subtitle="Add an expense to start tracking." />
@@ -95,7 +95,7 @@ export function Home() {
       <div>
         <div className="flex items-center justify-between mb-3">
           <h2 className="font-semibold">Recent activity</h2>
-          <button onClick={() => navigate('/activity')} className="text-sm text-[var(--color-primary)] font-medium">See all</button>
+          <button onClick={() => navigate('/activity')} className="text-sm text-[var(--color-primary)] font-medium min-h-11 px-2 -mr-2">See all</button>
         </div>
         {activity.length === 0 ? (
           <EmptyState icon={PiggyBank} title="No expenses yet." subtitle="Your first expense will appear here." />
