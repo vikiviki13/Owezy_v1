@@ -710,6 +710,8 @@ Deno.serve(async (request) => {
       }).eq('user_id', user.id);
       if (error) throw new HttpError(500, 'pin_save_failed', 'The PIN could not be saved.');
       await recordEvent(admin, user.id, profile.pin_hash ? 'pin_changed' : 'pin_created');
+      // Changing the PIN must invalidate grants issued under the old one.
+      await admin.from('app_unlock_sessions').update({ revoked_at: new Date().toISOString() }).eq('user_id', user.id).is('revoked_at', null);
       const grant = await issueGrant(admin, user.id, 'recovery');
       return reply(request, { ok: true, grant });
     }
@@ -736,6 +738,8 @@ Deno.serve(async (request) => {
       }).eq('user_id', user.id);
       if (error) throw new HttpError(500, 'pin_save_failed', 'The PIN could not be changed.');
       await recordEvent(admin, user.id, 'pin_changed');
+      // Grants issued under the old PIN must not survive the change.
+      await admin.from('app_unlock_sessions').update({ revoked_at: new Date().toISOString() }).eq('user_id', user.id).is('revoked_at', null);
       return reply(request, { ok: true });
     }
 
@@ -760,6 +764,7 @@ Deno.serve(async (request) => {
       }).eq('user_id', user.id);
       if (error) throw new HttpError(500, 'pin_save_failed', 'The PIN could not be reset.');
       await recordEvent(admin, user.id, 'account_recovery');
+      await admin.from('app_unlock_sessions').update({ revoked_at: new Date().toISOString() }).eq('user_id', user.id).is('revoked_at', null);
       const grant = await issueGrant(admin, user.id, 'recovery');
       return reply(request, { ok: true, grant });
     }
@@ -1031,6 +1036,10 @@ Deno.serve(async (request) => {
       }
       await admin.from('user_authenticators').update({ is_active: false }).eq('id', deviceId).eq('user_id', user.id);
       await recordEvent(admin, user.id, 'webauthn_removed', target.device_name);
+      // A removed device may hold a live grant; revoke all grants so
+      // removal actually cuts access (owner re-unlocks with PIN/other device).
+      await admin.from('app_unlock_sessions').update({ revoked_at: new Date().toISOString() }).eq('user_id', user.id).is('revoked_at', null);
+
       return reply(request, { ok: true });
     }
 

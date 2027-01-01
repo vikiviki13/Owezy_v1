@@ -185,3 +185,20 @@ describe('2027-01 QA: export summary excludes archived friends', () => {
     expect(summary.friendsOweMe).toBe(500);
   });
 });
+
+import { resolveRuntimeCacheForUser } from './cloudData';
+
+describe('2027-01 QA: runtime cache owner-binding', () => {
+  it('quarantines a foreign account cache and restores it for its owner', () => {
+    const docA = JSON.stringify({ profile: { id: 'user-a' }, friends: [{ id: 'f1' }] });
+    localStorage.setItem('tab_db_session_v2', docA);
+    // Account B signs in on the same device: A's cache must not be adopted.
+    expect(resolveRuntimeCacheForUser('user-b')).toBeNull();
+    expect(localStorage.getItem('tab_db_session_v2')).toBeNull();
+    // A signs back in: quarantined cache is restored.
+    expect(resolveRuntimeCacheForUser('user-a')).toBe(docA);
+    expect(localStorage.getItem('tab_db_session_v2')).toBe(docA);
+    // Same owner: untouched.
+    expect(resolveRuntimeCacheForUser('user-a')).toBe(docA);
+  });
+});

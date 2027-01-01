@@ -21,7 +21,7 @@ One existing test initially failed against the M11 fix
 |---|---|---|---|
 | npm ci | pass (522 pkgs) | pass (519 pkgs) | pass |
 | Lint (oxlint) | 0 errors, 1 warning, 107 files | 0 errors, 1 warning, 111 files | 0 errors, 1 warning, 112 files |
-| Unit tests | 16 files, 99 pass | 17 files, 113 pass | 18 files, **121 pass** |
+| Unit tests | 16 files, 99 pass | 17 files, 113 pass | 18 files, **122 pass** |
 | TypeScript + build | pass | pass | pass |
 | Main chunk | 912.16 kB / gzip 321.24 | 546.09 kB / gzip 161.26 | 546.79 kB / gzip 161.49 |
 | PWA precache | 2,195.52 KiB | 967.79 KiB | 968.62 KiB |

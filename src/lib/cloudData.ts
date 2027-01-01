@@ -12,6 +12,35 @@ import { updateFriend, updateProfile, dedupeFriendsByNumber } from './db';
 
 const RUNTIME_DB_KEY = 'tab_db_session_v2';
 const LEGACY_DB_KEY = 'tab_db_v1';
+const QUARANTINE_PREFIX = 'tab_db_quarantine_v1_';
+
+// The runtime cache must belong to the signed-in account. If a session
+// expired while the app was closed, sign-out cleanup never ran and the
+// previous account's document would otherwise be merged into (and pushed
+// to) the next account that signs in on this device. Quarantine a foreign
+// cache under its owner's key — restored if that owner signs back in —
+// and start the current account from its own cloud copy.
+export function resolveRuntimeCacheForUser(userId: string): string | null {
+  const cached = localStorage.getItem(RUNTIME_DB_KEY);
+  if (cached) {
+    let ownerId: string | undefined;
+    try {
+      const parsed = JSON.parse(cached) as { profile?: { id?: string } };
+      ownerId = parsed.profile?.id;
+    } catch { /* corrupt cache: treat as unowned and drop it below */ }
+    if (ownerId === userId) return cached;
+    if (ownerId) localStorage.setItem(QUARANTINE_PREFIX + ownerId, cached);
+    localStorage.removeItem(RUNTIME_DB_KEY);
+    clearSyncQueue();
+  }
+  const quarantined = localStorage.getItem(QUARANTINE_PREFIX + userId);
+  if (quarantined) {
+    localStorage.setItem(RUNTIME_DB_KEY, quarantined);
+    localStorage.removeItem(QUARANTINE_PREFIX + userId);
+    return quarantined;
+  }
+  return null;
+}
 const AVATAR_SHRINK_BYTES = 150_000;
 
 export type LegacyMigrationDecision = 'import' | 'discard';
@@ -119,7 +148,11 @@ async function shrinkStoredAvatars() {
   }
   for (const target of targets) {
     try {
-      const blob = await (await fetch(target.url)).blob();
+      const base64 = target.url.slice(target.url.indexOf(',') + 1);
+      const binary = atob(base64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+      const blob = new Blob([bytes]);
       const shrunk = await compressAvatar(blob);
       if (shrunk.length >= target.url.length) continue;
       if (target.id) updateFriend(target.id, { avatar_url: shrunk });
@@ -146,7 +179,7 @@ export async function initializeCloudData(user: User, legacyDecision?: LegacyMig
     if (!isOffline) throw caught;
   }
 
-  const cached = localStorage.getItem(RUNTIME_DB_KEY);
+  const cached = resolveRuntimeCacheForUser(user.id);
   const legacy = localStorage.getItem(LEGACY_DB_KEY);
 
   // The cloud read failed and there is no runtime cache to fall back on.

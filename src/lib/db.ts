@@ -128,7 +128,16 @@ function persist() {
   if (!cache) return;
   cache.rev = (cache.rev || 0) + 1;
   cache.updated_at = new Date().toISOString();
-  localStorage.setItem(KEY, JSON.stringify(cache));
+  try {
+    localStorage.setItem(KEY, JSON.stringify(cache));
+  } catch {
+    // Quota exceeded (oversized avatars/notes): keep the in-memory copy and
+    // surface the failure through the sync banner instead of throwing
+    // uncaught inside a user action.
+    window.dispatchEvent(new CustomEvent('tab-cloud-sync-error', {
+      detail: 'This device storage is full. Remove large photos or old data, then sync again.',
+    }));
+  }
   window.dispatchEvent(new CustomEvent('tab-db-changed'));
 }
 

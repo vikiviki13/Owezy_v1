@@ -101,6 +101,7 @@ export default function App() {
       if (currentUserId && currentUserId !== nextUser.id) {
         clearUnlockGrant(currentUserId);
         clearSensitiveLocalData();
+        clearSyncQueue();
         await clearContactImportDraft();
       }
       currentUserId = nextUser.id;

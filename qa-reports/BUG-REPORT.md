@@ -91,3 +91,28 @@ small feature, not a bug fix).
 | QA27-9 | Medium | WhatsApp expense message always claimed "I paid <share>" even when friend paid | **Fixed** — only friends who owe, for the amount owed |
 | QA27-D1 | Medium | Export friend balance ignores opening balance for partial date ranges | Deferred — range semantics need product decision (activity-in-range vs as-of-end) |
 | QA27-D2 | Medium | Concurrent repayments on two devices leave stale participant pending after merge | Mitigated by QA27-4 repayment cap; deterministic participant recompute after merge deferred |
+
+## Second audit 2027-01-01 (security/UI/config) — additional fixes in PR #4
+| ID | Severity | Bug | Status |
+|---|---|---|---|
+| QA27-P0b | Critical | Previous account's runtime cache could be adopted/merged/pushed by a different account signing in on same device | **Fixed** — owner-bound cache with quarantine/restore + test; sync queue cleared on user switch |
+| QA27-10 | High | Legacy 6–7-char passwords still blocked by unconditional `minLength={8}` | **Fixed** |
+| QA27-11 | High | PIN change/recovery/device removal didn't revoke existing unlock grants | **Fixed** in Edge Function (revoke all, then fresh grant where issued) |
+| QA27-12 | High | No error boundary; lazy-chunk failure = blank screen; startup error had no sign-out | **Fixed** — ErrorBoundary + Sign Out |
+| QA27-13 | Medium | `persist()` localStorage quota throw uncaught | **Fixed** — guarded, surfaces via sync banner |
+| QA27-14 | Medium | CSP `connect-src` blocked avatar-shrink `fetch(dataUrl)` | **Fixed** — manual base64 decode |
+| QA27-15 | Medium | No cache headers for sw.js/index/version/manifest | **Fixed** both hosts |
+| QA27-16 | Medium | Muted-text contrast 2.42:1, white-on-primary 3.77:1; iOS input zoom | **Fixed** tokens darkened; 16px inputs on coarse pointers |
+
+Deferred (documented, need product/owner decisions or larger work):
+legal links 404 (`/privacy` `/terms` `/licenses`), fake Send Feedback /
+permission / attachment controls, bug-report screenshot discarded,
+notification/reminder prefs with no scheduler, modal focus trapping,
+aria-pressed on choice buttons, PinPad keyboard support, back-button
+deep-link fallback, unbounded text fields vs 2 MB doc limit (partially
+mitigated by quota guard), edge-function hardening items (`lock/revoke-all`
+proof, status metadata while locked, fresh-grant for auto-lock/rename,
+common-PIN verify blocklist, reauth session revocation, ensureProfile
+race, friends/delete error swallowing), realtime publication vs
+enforcement, Capacitor FLAG_SECURE/FileProvider/logging, CI action SHA
+pinning + Dependabot.

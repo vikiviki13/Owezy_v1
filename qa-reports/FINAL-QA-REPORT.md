@@ -60,7 +60,7 @@ Base: `main` @ `d3a6d93`. Branch: `qa/owezy-qa-fixes-20270101`
 was left untouched). Production untouched; nothing merged or deployed.
 - Baseline main: lint 0 errors/1 warning, tests 99/99, build pass,
   main chunk 912 kB.
-- Final: lint 0 errors/1 warning, tests **121/121** (18 files), build
+- Final: lint 0 errors/1 warning, tests **122/122** (18 files), build
   pass, main chunk 547 kB (gzip 161 kB), precache 969 KiB.
 - Bugs: 2026-12-28 set re-applied and re-verified on main, plus new
   1 Critical + 4 High + 5 Medium fixed (BUG-REPORT.md QA27-*), 2 Medium

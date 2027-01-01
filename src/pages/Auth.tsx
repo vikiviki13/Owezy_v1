@@ -356,8 +356,8 @@ export function Auth() {
                   autoComplete={mode === 'sign-in' ? 'current-password' : 'new-password'}
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
-                  placeholder="At least 8 characters"
-                  minLength={8}
+                  placeholder={mode === 'sign-up' ? 'At least 8 characters' : 'Your password'}
+                  minLength={mode === 'sign-up' ? 8 : undefined}
                   maxLength={128}
                   required
                 />
