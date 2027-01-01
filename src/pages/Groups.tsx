@@ -21,7 +21,7 @@ export function Groups() {
     <div className="px-4 pt-6 safe-top">
       <div className="flex items-center justify-between mb-4">
         <h1 className="text-xl font-semibold">Groups</h1>
-        <button onClick={() => setOpen(true)} className="w-11 h-11 rounded-full bg-[var(--color-primary)] text-white flex items-center justify-center" aria-label="Create group">
+        <button onClick={() => setOpen(true)} className="w-11 h-11 rounded-full bg-[var(--color-action-primary)] text-white flex items-center justify-center" aria-label="Create group">
           <Plus size={18} />
         </button>
       </div>
@@ -31,7 +31,7 @@ export function Groups() {
           icon={LayoutGrid}
           title="No groups yet."
           subtitle="Create a group for recurring outings — office friends, roommates, a trip."
-          action={<button onClick={() => setOpen(true)} className="text-sm font-medium text-white bg-[var(--color-primary)] px-4 py-2 rounded-xl">Create Group</button>}
+          action={<button onClick={() => setOpen(true)} className="text-sm font-medium text-white bg-[var(--color-action-primary)] px-4 py-2 rounded-xl">Create Group</button>}
         />
       ) : (
         <div className="flex flex-col gap-2">
@@ -85,7 +85,7 @@ function CreateGroupSheet({ open, onClose }: { open: boolean; onClose: () => voi
     <BottomSheet open={open} onClose={onClose} title="Create Group">
       <div className="flex flex-col gap-4">
         <Field label="Group name" required>
-          <input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Office Friends" className="input" />
+          <input autoFocus aria-label="Group name" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Office Friends" className="input" />
         </Field>
         <div>
           <p className="text-sm font-medium text-[var(--color-text-secondary)] mb-2">Members</p>
@@ -97,7 +97,7 @@ function CreateGroupSheet({ open, onClose }: { open: boolean; onClose: () => voi
                 <button key={f.id} onClick={() => toggle(f.id)} className="flex items-center justify-between p-2.5 rounded-xl hover:bg-[var(--color-surface-secondary)] text-left">
                   <span className="font-medium text-sm">{f.name}</span>
                   {selected.includes(f.id) && (
-                    <span className="w-5 h-5 rounded-full bg-[var(--color-primary)] flex items-center justify-center">
+                    <span className="w-5 h-5 rounded-full bg-[var(--color-action-primary)] flex items-center justify-center">
                       <Check size={13} className="text-white" />
                     </span>
                   )}
@@ -106,7 +106,7 @@ function CreateGroupSheet({ open, onClose }: { open: boolean; onClose: () => voi
             </div>
           )}
         </div>
-        <button onClick={save} disabled={!name.trim()} className="bg-[var(--color-primary)] disabled:opacity-40 text-white font-medium rounded-xl py-3">
+        <button onClick={save} disabled={!name.trim()} className="bg-[var(--color-action-primary)] disabled:opacity-50 text-white font-medium rounded-xl py-3">
           Create Group
         </button>
       </div>

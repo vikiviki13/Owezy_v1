@@ -1,4 +1,4 @@
-import { ReactNode, useEffect, useId } from 'react';
+import { ReactNode, useEffect, useId, useRef } from 'react';
 import { X } from 'lucide-react';
 
 export function BottomSheet({
@@ -13,17 +13,33 @@ export function BottomSheet({
   children: ReactNode;
 }) {
   const titleId = useId();
+  const sheetRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (open) document.body.style.overflow = 'hidden';
     else document.body.style.overflow = '';
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    const sheet = sheetRef.current;
+    const focusables = () =>
+      sheet ? Array.from(sheet.querySelectorAll<HTMLElement>('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')).filter((el) => !el.hasAttribute('disabled')) : [];
+    // Move focus into the sheet so keyboard/screen-reader users land in context.
+    (focusables()[0] ?? sheet)?.focus();
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose();
+      if (event.key === 'Tab') {
+        const items = focusables();
+        if (!items.length) return;
+        const first = items[0];
+        const last = items[items.length - 1];
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+      }
     };
     if (open) document.addEventListener('keydown', onKeyDown);
     return () => {
       document.body.style.overflow = '';
       document.removeEventListener('keydown', onKeyDown);
+      previouslyFocused?.focus?.();
     };
   }, [onClose, open]);
 
@@ -33,6 +49,8 @@ export function BottomSheet({
     <div className="fixed inset-0 z-50 flex items-end justify-center">
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
       <div
+        ref={sheetRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby={title ? titleId : undefined}

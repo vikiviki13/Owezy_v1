@@ -101,8 +101,8 @@ export function RecordRepayment() {
       </div>
 
       <div className="flex gap-2 mb-5">
-        <button onClick={() => { setDirection('from_friend'); setMode('general'); }} className={`flex-1 rounded-xl py-2 text-sm font-medium ${direction === 'from_friend' ? 'bg-[var(--color-primary)] text-white' : 'bg-[var(--color-surface-secondary)] text-[var(--color-text-secondary)]'}`}>Received from friend</button>
-        <button onClick={() => { setDirection('to_friend'); setMode('general'); }} className={`flex-1 rounded-xl py-2 text-sm font-medium ${direction === 'to_friend' ? 'bg-[var(--color-primary)] text-white' : 'bg-[var(--color-surface-secondary)] text-[var(--color-text-secondary)]'}`}>Paid to friend</button>
+        <button onClick={() => { setDirection('from_friend'); setMode('general'); }} className={`flex-1 rounded-xl py-2 text-sm font-medium ${direction === 'from_friend' ? 'bg-[var(--color-action-primary)] text-white' : 'bg-[var(--color-surface-secondary)] text-[var(--color-text-secondary)]'}`}>Received from friend</button>
+        <button onClick={() => { setDirection('to_friend'); setMode('general'); }} className={`flex-1 rounded-xl py-2 text-sm font-medium ${direction === 'to_friend' ? 'bg-[var(--color-action-primary)] text-white' : 'bg-[var(--color-surface-secondary)] text-[var(--color-text-secondary)]'}`}>Paid to friend</button>
       </div>
 
       <p className="text-sm text-[var(--color-text-secondary)] mb-2">{direction === 'to_friend' ? 'Amount paid' : 'Amount received'}</p>
@@ -130,7 +130,7 @@ export function RecordRepayment() {
           <button
             key={m}
             onClick={() => setMethod(m)}
-            className={`px-3.5 py-2 rounded-xl text-sm font-medium transition-colors ${method === m ? 'bg-[var(--color-primary)] text-white' : 'bg-[var(--color-surface-secondary)] text-[var(--color-text-secondary)]'}`}
+            className={`px-3.5 py-2 rounded-xl text-sm font-medium transition-colors ${method === m ? 'bg-[var(--color-action-primary)] text-white' : 'bg-[var(--color-surface-secondary)] text-[var(--color-text-secondary)]'}`}
           >
             {m}
           </button>
@@ -139,10 +139,10 @@ export function RecordRepayment() {
 
       {direction === 'from_friend' && <p className="text-sm font-medium text-[var(--color-text-secondary)] mb-2">Apply to</p>}
       {direction === 'from_friend' && <div className="flex gap-2 mb-4">
-        <button onClick={() => setMode('general')} className={`flex-1 py-2 rounded-xl text-sm font-medium transition-colors ${mode === 'general' ? 'bg-[var(--color-primary)] text-white' : 'bg-[var(--color-surface-secondary)] text-[var(--color-text-secondary)]'}`}>
+        <button onClick={() => setMode('general')} className={`flex-1 py-2 rounded-xl text-sm font-medium transition-colors ${mode === 'general' ? 'bg-[var(--color-action-primary)] text-white' : 'bg-[var(--color-surface-secondary)] text-[var(--color-text-secondary)]'}`}>
           General repayment
         </button>
-        <button onClick={() => setMode('specific')} className={`flex-1 py-2 rounded-xl text-sm font-medium transition-colors ${mode === 'specific' ? 'bg-[var(--color-primary)] text-white' : 'bg-[var(--color-surface-secondary)] text-[var(--color-text-secondary)]'}`}>
+        <button onClick={() => setMode('specific')} className={`flex-1 py-2 rounded-xl text-sm font-medium transition-colors ${mode === 'specific' ? 'bg-[var(--color-action-primary)] text-white' : 'bg-[var(--color-surface-secondary)] text-[var(--color-text-secondary)]'}`}>
           Specific expense
         </button>
       </div>}
@@ -172,13 +172,13 @@ export function RecordRepayment() {
         </div>
       )}
 
-      <input value={reference} onChange={(e) => setReference(e.target.value)} placeholder="Transaction reference (optional)" className="input mb-3" />
+      <input aria-label="Transaction reference" autoComplete="off" value={reference} onChange={(e) => setReference(e.target.value)} placeholder="Transaction reference (optional)" className="input mb-3" />
       <textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Notes (optional)" rows={2} className="input resize-none mb-6" />
 
       <button
         onClick={save}
         disabled={amountNum <= 0 || overpaying || (mode === 'specific' && !expenseId)}
-        className="w-full bg-[var(--color-primary)] disabled:opacity-40 text-white font-medium rounded-xl py-3.5"
+        className="w-full bg-[var(--color-action-primary)] disabled:opacity-50 text-white font-medium rounded-xl py-3.5"
       >
         Record Repayment
       </button>

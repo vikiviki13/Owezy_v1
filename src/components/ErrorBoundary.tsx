@@ -28,7 +28,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: 
           <button
             type="button"
             onClick={() => window.location.reload()}
-            className="w-full min-h-12 rounded-xl bg-[var(--color-primary)] text-white font-semibold"
+            className="w-full min-h-12 rounded-xl bg-[var(--color-action-primary)] text-white font-semibold"
           >
             Reload Owezy
           </button>

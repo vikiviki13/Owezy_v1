@@ -102,7 +102,7 @@ export function BugReportPage() {
           <button
             onClick={handleSubmit}
             disabled={!isFormValid}
-            className="w-full min-h-12 px-4 bg-[var(--color-primary)] text-white font-semibold rounded-xl disabled:opacity-50 flex items-center justify-center gap-2 active:scale-[0.99] transition-transform"
+            className="w-full min-h-12 px-4 bg-[var(--color-action-primary)] text-white font-semibold rounded-xl disabled:opacity-50 flex items-center justify-center gap-2 active:scale-[0.99] transition-transform"
           >
             <Send size={16} />
             <span>Send via WhatsApp</span>

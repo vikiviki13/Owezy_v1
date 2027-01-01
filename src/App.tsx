@@ -225,7 +225,7 @@ function PrivateDataApp({ user }: { user: User }) {
           <h1 className="text-xl font-bold mt-4">Older data found on this device</h1>
           <p className="text-sm leading-6 text-[var(--color-text-secondary)] mt-2">Import it only if it belongs to the account you just signed into. It will never be attached automatically.</p>
           <div className="rounded-2xl bg-[var(--color-surface-secondary)] p-4 text-xs leading-5 text-[var(--color-text-secondary)] mt-4">Choosing “Start Fresh” removes the unassigned local copy from this browser after a new private account record is created.</div>
-          <button type="button" onClick={() => void resolveLegacyData('import')} className="w-full min-h-12 rounded-xl bg-[var(--color-primary)] text-white font-semibold mt-5">This Is My Data — Import</button>
+          <button type="button" onClick={() => void resolveLegacyData('import')} className="w-full min-h-12 rounded-xl bg-[var(--color-action-primary)] text-white font-semibold mt-5">This Is My Data — Import</button>
           <button type="button" onClick={() => void resolveLegacyData('discard')} className="w-full min-h-12 rounded-xl border border-[var(--color-border)] font-semibold mt-3">Start Fresh</button>
         </section>
       </main>
@@ -331,7 +331,7 @@ function StartupError({ message }: { message: string }) {
         <AlertCircle size={32} className="text-[var(--color-error)] mx-auto mb-3" />
         <h1 className="text-xl font-bold mb-2">Could not open your data</h1>
         <p className="text-sm text-[var(--color-text-secondary)] mb-4">{message}</p>
-        <button type="button" onClick={() => window.location.reload()} className="w-full min-h-12 rounded-xl bg-[var(--color-primary)] text-white font-semibold">Try Again</button>
+        <button type="button" onClick={() => window.location.reload()} className="w-full min-h-12 rounded-xl bg-[var(--color-action-primary)] text-white font-semibold">Try Again</button>
       </div>
     </main>
   );

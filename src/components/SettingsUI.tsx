@@ -34,7 +34,7 @@ export function SettingsRow({ icon: Icon, title, description, value, to, onClick
 }) {
   const content = (
     <>
-      <span className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${danger ? 'bg-red-50 dark:bg-red-950/30 text-[var(--color-error)]' : 'bg-[var(--color-surface-secondary)] text-[var(--color-text-secondary)]'}`}><Icon size={18} /></span>
+      <span className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${danger ? 'bg-[var(--color-error-soft)] text-[var(--color-error)]' : 'bg-[var(--color-surface-secondary)] text-[var(--color-text-secondary)]'}`}><Icon size={18} /></span>
       <span className="min-w-0 flex-1 text-left">
         <span className={`block text-[15px] font-medium ${danger ? 'text-[var(--color-error)]' : ''}`}>{title}</span>
         {description && <span className="block text-xs leading-5 text-[var(--color-text-muted)] mt-0.5">{description}</span>}
@@ -49,8 +49,8 @@ export function SettingsRow({ icon: Icon, title, description, value, to, onClick
 
 export function ChoiceRow({ selected, title, description, onClick }: { selected: boolean; title: string; description?: string; onClick: () => void }) {
   return (
-    <button onClick={onClick} className="w-full min-h-[64px] px-4 py-3 flex items-center gap-3 text-left active:bg-[var(--color-surface-secondary)]">
-      <span className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${selected ? 'border-[var(--color-primary)] bg-[var(--color-primary)]' : 'border-[var(--color-border)]'}`}>{selected && <Check size={13} className="text-white" strokeWidth={3} />}</span>
+    <button type="button" role="radio" aria-checked={selected} onClick={onClick} className="w-full min-h-[64px] px-4 py-3 flex items-center gap-3 text-left active:bg-[var(--color-surface-secondary)]">
+      <span className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${selected ? 'border-[var(--color-primary)] bg-[var(--color-action-primary)]' : 'border-[var(--color-border)]'}`}>{selected && <Check size={13} className="text-white" strokeWidth={3} />}</span>
       <span className="flex-1"><span className="block font-semibold text-[15px]">{title}</span>{description && <span className="block text-xs text-[var(--color-text-muted)] mt-1">{description}</span>}</span>
     </button>
   );

@@ -181,7 +181,7 @@ function Row({
     <button
       onClick={onClick}
       disabled={disabled}
-      className={`w-full flex items-center gap-3 px-4 py-3.5 text-left disabled:opacity-40 ${onClick ? 'hover:bg-[var(--color-surface-secondary)] transition-colors' : 'cursor-default'}`}
+      className={`w-full flex items-center gap-3 px-4 py-3.5 text-left disabled:opacity-50 ${onClick ? 'hover:bg-[var(--color-surface-secondary)] transition-colors' : 'cursor-default'}`}
     >
       <span className={`grid size-9 shrink-0 place-items-center rounded-xl ${danger ? 'bg-[var(--color-error)]/10 text-[var(--color-error)]' : 'bg-[var(--color-surface-secondary)] text-[var(--color-primary)]'}`}>
         {icon}
@@ -238,12 +238,12 @@ function EditFriendSheet({ open, friendId, onSaved, onClose }: { open: boolean; 
           <div className="flex flex-col gap-2">
             <button
               onClick={() => fileRef.current?.click()}
-              className="flex items-center gap-1.5 text-sm font-medium text-[var(--color-primary)] min-h-9"
+              className="flex items-center gap-1.5 text-sm font-medium text-[var(--color-primary)] min-h-11"
             >
               <Camera size={15} /> {avatarUrl ? 'Change photo' : 'Add photo'}
             </button>
             {avatarUrl && (
-              <button onClick={() => setAvatarUrl('')} className="flex items-center gap-1.5 text-sm text-[var(--color-text-muted)] min-h-9">
+              <button onClick={() => setAvatarUrl('')} className="flex items-center gap-1.5 text-sm text-[var(--color-text-muted)] min-h-11">
                 <X size={15} /> Remove photo
               </button>
             )}
@@ -252,19 +252,19 @@ function EditFriendSheet({ open, friendId, onSaved, onClose }: { open: boolean; 
         </div>
 
         <Field label="Name" required>
-          <input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Arun Kumar" className="input" />
+          <input autoFocus autoComplete="name" aria-label="Friend name" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Arun Kumar" className="input" />
         </Field>
         <Field label="Nickname">
-          <input value={nickname} onChange={(e) => setNickname(e.target.value)} placeholder="Optional" className="input" />
+          <input autoComplete="nickname" aria-label="Nickname" value={nickname} onChange={(e) => setNickname(e.target.value)} placeholder="Optional" className="input" />
         </Field>
         <Field label="WhatsApp number">
-          <input value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} placeholder="e.g. 98765 43210" className="input" inputMode="tel" />
+          <input type="tel" autoComplete="tel" aria-label="WhatsApp number" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} placeholder="e.g. 98765 43210" className="input" inputMode="tel" />
         </Field>
         <Field label="Phone number">
-          <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Optional" className="input" inputMode="tel" />
+          <input type="tel" autoComplete="tel" aria-label="Phone number" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Optional" className="input" inputMode="tel" />
         </Field>
         <Field label="Email">
-          <input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Optional" className="input" inputMode="email" />
+          <input type="email" autoComplete="email" aria-label="Email address" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Optional" className="input" inputMode="email" />
         </Field>
         <Field label="Notes">
           <textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Optional" rows={2} className="input resize-none" />
@@ -273,7 +273,7 @@ function EditFriendSheet({ open, friendId, onSaved, onClose }: { open: boolean; 
         <button
           onClick={save}
           disabled={!name.trim()}
-          className="mt-2 flex items-center justify-center gap-2 bg-[var(--color-primary)] disabled:opacity-40 text-white font-medium rounded-xl py-3"
+          className="mt-2 flex items-center justify-center gap-2 bg-[var(--color-action-primary)] disabled:opacity-50 text-white font-medium rounded-xl py-3"
         >
           <Check size={17} /> Save Changes
         </button>
@@ -315,9 +315,9 @@ function ClearDuesSheet({ open, friendId, friendName, pending, onConfirm, onClos
         <Field label="Settlement date">
           <div className="flex flex-col gap-2">
             <div className="flex gap-2">
-              <button type="button" onClick={() => chooseDate(todayDate())} className={`flex-1 py-2.5 rounded-xl text-sm font-medium ${date === todayDate() ? 'bg-[var(--color-primary)] text-white' : 'bg-[var(--color-surface-secondary)]'}`}>Today</button>
-              <button type="button" onClick={() => chooseDate(shiftIsoDate(todayDate(), -1))} className={`flex-1 py-2.5 rounded-xl text-sm font-medium ${date === shiftIsoDate(todayDate(), -1) ? 'bg-[var(--color-primary)] text-white' : 'bg-[var(--color-surface-secondary)]'}`}>Yesterday</button>
-              <button type="button" onClick={() => setSheetMode((m) => (m === 'calendar' ? 'quick' : 'calendar'))} className={`flex-1 py-2.5 rounded-xl text-sm font-medium ${sheetMode === 'calendar' ? 'bg-[var(--color-primary)] text-white' : 'bg-[var(--color-surface-secondary)]'}`}>Select Date</button>
+              <button type="button" onClick={() => chooseDate(todayDate())} className={`flex-1 py-2.5 rounded-xl text-sm font-medium ${date === todayDate() ? 'bg-[var(--color-action-primary)] text-white' : 'bg-[var(--color-surface-secondary)]'}`}>Today</button>
+              <button type="button" onClick={() => chooseDate(shiftIsoDate(todayDate(), -1))} className={`flex-1 py-2.5 rounded-xl text-sm font-medium ${date === shiftIsoDate(todayDate(), -1) ? 'bg-[var(--color-action-primary)] text-white' : 'bg-[var(--color-surface-secondary)]'}`}>Yesterday</button>
+              <button type="button" onClick={() => setSheetMode((m) => (m === 'calendar' ? 'quick' : 'calendar'))} className={`flex-1 py-2.5 rounded-xl text-sm font-medium ${sheetMode === 'calendar' ? 'bg-[var(--color-action-primary)] text-white' : 'bg-[var(--color-surface-secondary)]'}`}>Select Date</button>
             </div>
             <p className="text-xs text-[var(--color-text-muted)]">{expenseDateLabel(date)}</p>
             {sheetMode === 'calendar' && <ExpenseCalendar selected={date} onSelect={chooseDate} />}
@@ -331,7 +331,7 @@ function ClearDuesSheet({ open, friendId, friendName, pending, onConfirm, onClos
                 key={m}
                 type="button"
                 onClick={() => setMethod((current) => (current === m ? '' : m))}
-                className={`px-3.5 py-2 rounded-xl text-sm font-medium transition-colors ${method === m ? 'bg-[var(--color-primary)] text-white' : 'bg-[var(--color-surface-secondary)] text-[var(--color-text-secondary)]'}`}
+                className={`px-3.5 py-2 rounded-xl text-sm font-medium transition-colors ${method === m ? 'bg-[var(--color-action-primary)] text-white' : 'bg-[var(--color-surface-secondary)] text-[var(--color-text-secondary)]'}`}
               >
                 {m}
               </button>
@@ -354,7 +354,7 @@ function ClearDuesSheet({ open, friendId, friendName, pending, onConfirm, onClos
               });
               onConfirm();
             }}
-            className="flex-1 rounded-xl bg-[var(--color-primary)] py-3 font-medium text-white"
+            className="flex-1 rounded-xl bg-[var(--color-action-primary)] py-3 font-medium text-white"
           >
             Clear Dues
           </button>
@@ -445,7 +445,7 @@ function ClearDataScreen({ friendName, onCancel, onConfirm }: { friendName: stri
       <button
         onClick={onConfirm}
         disabled={!confirmed}
-        className="w-full flex items-center justify-center gap-2 bg-[var(--color-error)] disabled:opacity-40 text-white font-semibold rounded-xl py-3.5"
+        className="w-full flex items-center justify-center gap-2 bg-[var(--color-error)] disabled:opacity-50 text-white font-semibold rounded-xl py-3.5"
       >
         <Trash2 size={17} /> Clear Data Permanently
       </button>

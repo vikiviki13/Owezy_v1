@@ -28,6 +28,17 @@ export function PinPad({
     });
   }, [disabled, onComplete, pin]);
 
+  // Physical keyboard support for desktop users.
+  useEffect(() => {
+    if (disabled) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (/^[0-9]$/.test(event.key)) setPin((value) => `${value}${event.key}`.slice(0, 6));
+      else if (event.key === 'Backspace') setPin((value) => value.slice(0, -1));
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [disabled]);
+
   function addDigit(digit: string) {
     if (!disabled) setPin((value) => `${value}${digit}`.slice(0, 6));
   }
@@ -42,7 +53,7 @@ export function PinPad({
         {Array.from({ length: 6 }, (_, index) => (
           <span
             key={index}
-            className={`size-3 rounded-full border transition-colors ${index < pin.length ? 'bg-[var(--color-primary)] border-[var(--color-primary)]' : 'bg-transparent border-[var(--color-text-muted)]'}`}
+            className={`size-3 rounded-full border transition-colors ${index < pin.length ? 'bg-[var(--color-action-primary)] border-[var(--color-primary)]' : 'bg-transparent border-[var(--color-text-muted)]'}`}
           />
         ))}
       </div>
@@ -64,7 +75,7 @@ export function PinPad({
         ))}
         <span aria-hidden="true" />
         <button type="button" disabled={disabled} onClick={() => addDigit('0')} className="min-h-14 rounded-2xl bg-[var(--color-surface-secondary)] text-xl font-semibold hover:bg-[var(--color-border)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] disabled:opacity-50" aria-label="Digit 0">0</button>
-        <button type="button" disabled={disabled || pin.length === 0} onClick={() => setPin((value) => value.slice(0, -1))} className="min-h-14 rounded-2xl flex items-center justify-center hover:bg-[var(--color-surface-secondary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] disabled:opacity-30" aria-label="Delete last digit"><Delete size={21} /></button>
+        <button type="button" disabled={disabled || pin.length === 0} onClick={() => setPin((value) => value.slice(0, -1))} className="min-h-14 rounded-2xl flex items-center justify-center hover:bg-[var(--color-surface-secondary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] disabled:opacity-50" aria-label="Delete last digit"><Delete size={21} /></button>
       </div>
       {onForgot && <button type="button" onClick={onForgot} className="min-h-11 px-4 mt-4 text-sm font-semibold text-[var(--color-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] rounded-xl">Forgot PIN?</button>}
     </div>

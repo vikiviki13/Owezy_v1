@@ -40,7 +40,7 @@ function PayIllustration() {
 
       {/* Floating checkmark badge */}
       <div
-        className="absolute top-8 right-6 w-10 h-10 bg-[var(--color-primary)] rounded-full flex items-center justify-center z-4"
+        className="absolute top-8 right-6 w-10 h-10 bg-[var(--color-action-primary)] rounded-full flex items-center justify-center z-4"
         style={{ boxShadow: '0 6px 16px -4px rgba(5,150,105,0.5)', transform: 'rotate(8deg)' }}
       >
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
@@ -54,10 +54,10 @@ function PayIllustration() {
         style={{ transform: 'rotate(-6deg)' }}
       >
         <div
-          className="bg-[var(--color-primary-soft)] border border-[#a7f3d0] rounded-[10px] px-2.5 py-1.5 flex items-center gap-1.5"
+          className="bg-[var(--color-primary-soft)] border border-[#a7f3d0] rounded-[10px] px-2.5 py-1.5 flex items-center gap-1.5 min-h-11"
           style={{ boxShadow: '0 6px 14px -4px rgba(5,150,105,0.18)' }}
         >
-          <div className="w-1.5 h-1.5 bg-[var(--color-primary)] rounded-full" />
+          <div className="w-1.5 h-1.5 bg-[var(--color-action-primary)] rounded-full" />
           <span className="text-[11px] font-semibold text-[var(--color-primary)]">Paid</span>
         </div>
       </div>
@@ -197,7 +197,7 @@ function TrackIllustration() {
             className="w-12 h-12 rounded-full flex items-center justify-center text-[15px] font-bold border-[3px] border-white"
             style={{ background: '#fde68a', color: '#92400e', boxShadow: '0 8px 18px -4px rgba(28,25,23,0.15)' }}
           >JM</div>
-          <div className="absolute bottom-[1px] right-[1px] w-[11px] h-[11px] bg-[var(--color-primary)] rounded-full border-[2.5px] border-[var(--color-bg)]" />
+          <div className="absolute bottom-[1px] right-[1px] w-[11px] h-[11px] bg-[var(--color-action-primary)] rounded-full border-[2.5px] border-[var(--color-bg)]" />
         </div>
       </div>
 
@@ -208,7 +208,7 @@ function TrackIllustration() {
             className="w-[42px] h-[42px] rounded-full flex items-center justify-center text-[13px] font-bold border-[3px] border-white"
             style={{ background: '#ddd6fe', color: '#5b21b6', boxShadow: '0 6px 16px -4px rgba(28,25,23,0.14)' }}
           >AK</div>
-          <div className="absolute bottom-[1px] right-[1px] w-[10px] h-[10px] bg-[var(--color-primary)] rounded-full border-[2.5px] border-[var(--color-bg)]" />
+          <div className="absolute bottom-[1px] right-[1px] w-[10px] h-[10px] bg-[var(--color-action-primary)] rounded-full border-[2.5px] border-[var(--color-bg)]" />
         </div>
       </div>
 
@@ -218,7 +218,7 @@ function TrackIllustration() {
           className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-xl px-2.5 py-[7px] flex items-center gap-1.5"
           style={{ boxShadow: '0 8px 18px -4px rgba(28,25,23,0.12)' }}
         >
-          <div className="w-[7px] h-[7px] bg-[var(--color-primary)] rounded-full" />
+          <div className="w-[7px] h-[7px] bg-[var(--color-action-primary)] rounded-full" />
           <span className="text-[11px] font-semibold text-[var(--color-primary)]">+$32 owed</span>
         </div>
       </div>
@@ -288,7 +288,7 @@ function TrackIllustration() {
                     className="w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-bold"
                     style={{ background: f.bg, color: f.color }}
                   >{f.initials}</div>
-                  <div className="absolute -bottom-[1px] -right-[1px] w-[9px] h-[9px] bg-[var(--color-primary)] rounded-full border-2 border-[var(--color-surface)]" />
+                  <div className="absolute -bottom-[1px] -right-[1px] w-[9px] h-[9px] bg-[var(--color-action-primary)] rounded-full border-2 border-[var(--color-surface)]" />
                 </div>
               ) : (
                 <div
@@ -355,7 +355,7 @@ function ShareIllustration() {
           style={{ boxShadow: '0 6px 14px -4px rgba(5,150,105,0.2)' }}
         >
           <div className="flex items-center gap-[5px]">
-            <div className="w-4 h-4 bg-[var(--color-primary)] rounded-full flex items-center justify-center shrink-0">
+            <div className="w-4 h-4 bg-[var(--color-action-primary)] rounded-full flex items-center justify-center shrink-0">
               <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round">
                 <polyline points="20 6 9 17 4 12" />
               </svg>
@@ -371,7 +371,7 @@ function ShareIllustration() {
           className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-xl px-2.5 py-[7px] flex items-center gap-1.5"
           style={{ boxShadow: '0 8px 18px -4px rgba(28,25,23,0.12)' }}
         >
-          <div className="w-5 h-5 bg-[var(--color-primary)] rounded-md flex items-center justify-center">
+          <div className="w-5 h-5 bg-[var(--color-action-primary)] rounded-md flex items-center justify-center">
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <circle cx="18" cy="5" r="3" />
               <circle cx="6" cy="12" r="3" />
@@ -473,7 +473,7 @@ function ShareIllustration() {
             <span className="text-[15px] text-[var(--color-primary)] font-bold">$32.50</span>
           </div>
           <div
-            className="bg-[var(--color-primary)] rounded-[10px] px-2.5 py-[7px] flex items-center gap-[5px]"
+            className="bg-[var(--color-action-primary)] rounded-[10px] px-2.5 py-[7px] flex items-center gap-[5px]"
             style={{ boxShadow: '0 4px 10px -2px rgba(5,150,105,0.4)' }}
           >
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -537,7 +537,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
         <div className="flex-1 flex flex-col px-6 pt-4 relative z-1">
           {/* Progress pip */}
           <div className="flex justify-center mb-6">
-            <div className="w-10 h-1 bg-[var(--color-primary)] rounded-full" style={{ boxShadow: '0 1px 3px rgba(5,150,105,0.35)' }} />
+            <div className="w-10 h-1 bg-[var(--color-action-primary)] rounded-full" style={{ boxShadow: '0 1px 3px rgba(5,150,105,0.35)' }} />
           </div>
 
           {/* Illustration scene */}
@@ -592,7 +592,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
                 className="bg-[var(--color-primary-soft)] border border-[#a7f3d0] rounded-xl px-3 py-[7px] flex items-center gap-1.5"
                 style={{ boxShadow: '0 6px 14px -4px rgba(5,150,105,0.2)' }}
               >
-                <div className="w-4 h-4 bg-[var(--color-primary)] rounded-full flex items-center justify-center">
+                <div className="w-4 h-4 bg-[var(--color-action-primary)] rounded-full flex items-center justify-center">
                   <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round">
                     <polyline points="20 6 9 17 4 12" />
                   </svg>
@@ -657,7 +657,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
                 </div>
                 <div className="flex-1">
                   <div className="h-[7px] bg-[var(--color-border)] rounded-[4px] mb-[5px] relative overflow-hidden">
-                    <div className="absolute right-0 top-0 bottom-0 w-[2px] bg-[var(--color-primary)] rounded-[1px]" />
+                    <div className="absolute right-0 top-0 bottom-0 w-[2px] bg-[var(--color-action-primary)] rounded-[1px]" />
                   </div>
                   <div className="h-[5px] w-11 bg-[var(--color-surface-secondary)] rounded-[3px]" />
                 </div>
@@ -690,7 +690,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
                   </div>
                   <span className="text-[10px] font-semibold text-[var(--color-text-secondary)]">INR</span>
                 </div>
-                <div className="bg-[var(--color-primary)] rounded-[7px] px-[9px] py-1 flex items-center gap-1">
+                <div className="bg-[var(--color-action-primary)] rounded-[7px] px-[9px] py-1 flex items-center gap-1">
                   <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M12 20h9" />
                     <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
@@ -734,7 +734,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
             </div>
 
             {/* Actions */}
-            <button onClick={finish} className="w-full bg-[var(--color-primary)] text-white font-medium rounded-xl py-3.5 mb-2" style={{ boxShadow: '0 4px 12px -2px rgba(5,150,105,0.4), inset 0 1px 0 rgba(255,255,255,0.15)' }}>
+            <button onClick={finish} className="w-full bg-[var(--color-action-primary)] text-white font-medium rounded-xl py-3.5 mb-2" style={{ boxShadow: '0 4px 12px -2px rgba(5,150,105,0.4), inset 0 1px 0 rgba(255,255,255,0.15)' }}>
               Get Started
             </button>
             <button onClick={finish} className="w-full text-sm text-[var(--color-text-muted)] font-medium py-2">Skip for now</button>
@@ -758,12 +758,12 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
       <div>
         <div className="flex justify-center gap-1.5 mb-6">
           {SLIDES.map((_, i) => (
-            <div key={i} className={`h-1.5 rounded-full transition-all ${i === step ? 'w-6 bg-[var(--color-primary)]' : 'w-1.5 bg-[var(--color-border)]'}`} />
+            <div key={i} className={`h-1.5 rounded-full transition-all ${i === step ? 'w-6 bg-[var(--color-action-primary)]' : 'w-1.5 bg-[var(--color-border)]'}`} />
           ))}
         </div>
         <button
           onClick={() => (step < SLIDES.length - 1 ? setStep(step + 1) : setShowProfile(true))}
-          className="w-full max-w-sm mx-auto block bg-[var(--color-primary)] text-white font-medium rounded-xl py-3.5"
+          className="w-full max-w-sm mx-auto block bg-[var(--color-action-primary)] text-white font-medium rounded-xl py-3.5"
         >
           {step < SLIDES.length - 1 ? 'Next' : "Let's go"}
         </button>
