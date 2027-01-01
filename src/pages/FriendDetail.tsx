@@ -28,7 +28,7 @@ export function FriendDetail() {
   return (
     <div className="pb-6 safe-top">
       <div className="flex items-center gap-3 px-4 pt-6 mb-5">
-        <button onClick={() => navigate(-1)} className="w-9 h-9 rounded-full bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-center" aria-label="Go back">
+        <button onClick={() => navigate(-1)} className="w-11 h-11 rounded-full bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-center" aria-label="Go back">
           <ArrowLeft size={18} />
         </button>
         <Avatar name={friend.name} size={40} />
@@ -42,7 +42,7 @@ export function FriendDetail() {
         </div>
         <button
           onClick={() => navigate(`/friends/${friend.id}/manage`)}
-          className="w-9 h-9 rounded-full bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-center"
+          className="w-11 h-11 rounded-full bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-center"
           aria-label="Manage friend"
         >
           <MoreHorizontal size={18} />

@@ -29,15 +29,15 @@ export function BugReportPage() {
     }
 
     const header = '🐛 Bug Report';
-    const descLine = `*Description:*\\n${cleanDesc}`;
-    const emailLine = cleanEmail ? `*Contact:*\\n${cleanEmail}` : '';
+    const descLine = `*Description:*\n${cleanDesc}`;
+    const emailLine = cleanEmail ? `*Contact:*\n${cleanEmail}` : '';
 
     const dateStr = new Date().toLocaleString();
 
-    const body = [header, '', descLine, emailLine, '', `*Device Info:*\\n- Date: ${dateStr}\\n- OS: ${navigator.platform}\\n- Browser: ${navigator.userAgent}`].filter(Boolean).join('\n');
+    const body = [header, '', descLine, emailLine, '', `*Device Info:*\n- Date: ${dateStr}\n- OS: ${navigator.platform}\n- Browser: ${navigator.userAgent}`].filter(Boolean).join('\n');
 
     const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(body)}`;
-    window.open(url, '_blank');
+    window.open(url, '_blank', 'noopener,noreferrer');
     toast('Redirecting to WhatsApp to send your report');
   }
 

@@ -16,7 +16,7 @@ export function RequireReauthentication({
   onCancel: () => void;
 }) {
   const { userId, status, unlockWithDevice, unlockWithPin } = useSecurity();
-  const [checking, setChecking] = useState(false);
+  const [checking, setChecking] = useState(true);
   const [method, setMethod] = useState<'choose' | 'pin'>(() => status?.webAuthnAvailableHere ? 'choose' : 'pin');
   const [message, setMessage] = useState('');
   const [working, setWorking] = useState(false);
@@ -28,7 +28,7 @@ export function RequireReauthentication({
       .then(({ fresh }) => { if (active && fresh) void onVerified(); })
       .catch(() => undefined)
       .finally(() => { if (active) setChecking(false); });
-    return () => { active = false; };
+    return () => { active = false; setChecking(true); };
   }, [onVerified, open, userId]);
 
   useEffect(() => {

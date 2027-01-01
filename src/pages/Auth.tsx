@@ -23,8 +23,14 @@ export function Auth() {
       setError('Please enter your name.');
       return;
     }
-    if (password.length < 8) {
+    // The 8-character minimum is a sign-up policy. Applying it on sign-in
+    // locks out accounts created before the policy (Supabase minimum is 6).
+    if (mode === 'sign-up' && password.length < 8) {
       setError('Password must contain at least 8 characters.');
+      return;
+    }
+    if (!password) {
+      setError('Please enter your password.');
       return;
     }
     if (password.length > 128) {
@@ -350,8 +356,8 @@ export function Auth() {
                   autoComplete={mode === 'sign-in' ? 'current-password' : 'new-password'}
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
-                  placeholder="At least 8 characters"
-                  minLength={8}
+                  placeholder={mode === 'sign-up' ? 'At least 8 characters' : 'Your password'}
+                  minLength={mode === 'sign-up' ? 8 : undefined}
                   maxLength={128}
                   required
                 />

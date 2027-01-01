@@ -67,7 +67,7 @@ describe('financial export reporting', () => {
   it('never counts a friend-paid bill as owed by another participant', () => {
     const friend2: Friend = { ...friend, id: 'f2', name: 'Bala' };
     const expense = { ...baseExpense, payer_type: 'friend' as const, payment_contributions: [{ id: 'p2', payer_id: 'f2', amount: 1000 }] };
-    const data = source({ friends: [friend, friend2], expenses: [expense], expenseParticipants: [participant, { ...participant, id: 'ep2', friend_id: 'f2', share_amount: 300, pending_amount: 0 }] });
+    const data = source({ friends: [friend, friend2], expenses: [expense], expenseParticipants: [{ ...participant, share_amount: 300, pending_amount: 0 }, { ...participant, id: 'ep2', friend_id: 'f2', share_amount: 300, pending_amount: 0 }] });
     const reportF1 = buildFriendReport(data, 'f1', range);
     expect(reportF1.amountOwedToMe).toBe(0);
     const reportF2 = buildFriendReport(data, 'f2', range);

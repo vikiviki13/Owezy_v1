@@ -1,3 +1,18 @@
+-- ============================================================================
+-- WARNING: re-running this file AFTER security_enforcement.sql has been
+-- applied silently RE-GRANTS direct authenticated access to app_data,
+-- friends and security_events, undoing App Lock enforcement at the Data API
+-- boundary. If you must re-run schema.sql on a live project, immediately
+-- re-run security_enforcement.sql afterwards and verify with:
+--   select grantee, table_name, privilege_type
+--   from information_schema.role_table_grants
+--   where table_schema = 'public'
+--     and table_name in ('app_data', 'friends', 'security_events',
+--                        'user_preferences')
+--     and grantee = 'authenticated';
+-- Expected after enforcement: no rows.
+-- ============================================================================
+
 create table if not exists public.app_data (
   user_id uuid primary key references auth.users(id) on delete cascade,
   data jsonb not null default '{}'::jsonb,

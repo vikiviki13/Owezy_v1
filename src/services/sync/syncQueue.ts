@@ -75,7 +75,10 @@ export function markQueueSyncing() {
 }
 
 export function markQueueSynced() {
-  writeQueue([]);
+  // Only the items that were actually pushed (SYNCING) are done. Anything
+  // enqueued while the push was in flight is PENDING and must survive,
+  // otherwise the badge shows "Synced" while the newest edit is local-only.
+  writeQueue(readQueue().filter((item) => item.status === 'PENDING'));
 }
 
 export function markQueueFailed(error: string) {

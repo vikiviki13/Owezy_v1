@@ -1,6 +1,7 @@
-import type { Expense, ExpensePayerType } from '../../types';
+import type { Expense } from '../../types';
 import { getExportData } from '../db';
 import { roundCurrency } from '../utils';
+import { expenseFriendPosition } from '../balanceMath';
 import type {
   CategoryReport, ExpenseReport, ExportBundle, ExportDateRange, ExportSourceData,
   FinancialSummary, FriendReport, RepaymentReport,
@@ -12,10 +13,6 @@ function payments(expense: Expense) {
     : [{ id: `${expense.id}-legacy-owner-payment`, payer_id: 'owner', amount: expense.total_amount }];
 }
 
-function payerType(expense: Expense): ExpensePayerType {
-  return expense.payer_type || 'me';
-}
-
 function paidBy(expense: Expense, payerId: string) {
   return roundCurrency(payments(expense).filter((payment) => payment.payer_id === payerId).reduce((sum, payment) => sum + payment.amount, 0));
 }
@@ -24,33 +21,29 @@ function dateInRange(date: string, range: ExportDateRange) {
   return date >= range.from && date <= range.to;
 }
 
-function initialOwed(expense: Expense, shareAmount: number, friendId: string) {
-  // Mirror calculateFriendBalance: friend-paid expenses are owed to the paying
-  // friend (not by every participant), and purchase-time contributions reduce
-  // THIS friend's share, so the receivable must be attributed per friend.
-  if (payerType(expense) === 'friend') return 0;
-  return Math.max(0, shareAmount - paidBy(expense, friendId));
-}
-
-function initialPayable(expense: Expense, friendId: string) {
-  if (payerType(expense) === 'me') return 0;
-  const friendPaid = paidBy(expense, friendId);
-  return Math.min(expense.owner_share, friendPaid);
+// Same allocation helper as calculateFriendBalance/friendLedger, so export
+// can never disagree with the app. Contributions are allocated exactly once
+// and payer-only friends are included.
+function positionOf(source: ExportSourceData, expense: Expense, friendId: string) {
+  return expenseFriendPosition(
+    expense,
+    source.expenseParticipants.filter((part) => part.expense_id === expense.id),
+    friendId,
+  );
 }
 
 export function buildFinancialSummary(source: ExportSourceData, range: ExportDateRange): FinancialSummary {
   const expenses = source.expenses.filter((expense) => dateInRange(expense.expense_date, range));
   const repayments = source.repayments.filter((repayment) => dateInRange(repayment.repayment_date, range));
   const totalPaidByMe = roundCurrency(expenses.reduce((sum, expense) => sum + paidBy(expense, 'owner'), 0));
-  const paidByFriendsForMe = roundCurrency(expenses.reduce((sum, expense) => sum + Math.min(expense.owner_share, payments(expense).filter((payment) => payment.payer_id !== 'owner').reduce((inner, payment) => inner + payment.amount, 0)), 0));
+  const paidByFriendsForMe = roundCurrency(source.friends.reduce((sum, friend) =>
+    sum + expenses.reduce((inner, expense) => inner + positionOf(source, expense, friend.id).iOwe, 0), 0));
   const personalSpending = roundCurrency(expenses.reduce((sum, expense) => sum + expense.owner_share, 0));
-  const spentForFriends = roundCurrency(expenses.reduce((sum, expense) => {
-    const friendPaid = payments(expense).filter((payment) => payment.payer_id !== 'owner').reduce((inner, payment) => inner + payment.amount, 0);
-    return sum + (payerType(expense) === 'me' ? expense.recoverable_amount : Math.max(0, expense.recoverable_amount - friendPaid));
-  }, 0));
+  const spentForFriends = roundCurrency(source.friends.reduce((sum, friend) =>
+    sum + expenses.reduce((inner, expense) => inner + positionOf(source, expense, friend.id).theyOwe, 0), 0));
   const totalReceived = roundCurrency(repayments.filter((repayment) => repayment.direction !== 'to_friend').reduce((sum, repayment) => sum + repayment.amount, 0));
-  const friendsOweMe = roundCurrency(source.friends.reduce((sum, friend) => sum + buildFriendReport(source, friend.id, range).amountOwedToMe, 0));
-  const iOweFriends = roundCurrency(source.friends.reduce((sum, friend) => sum + buildFriendReport(source, friend.id, range).amountIOwe, 0));
+  const friendsOweMe = roundCurrency(source.friends.filter((friend) => !friend.is_archived).reduce((sum, friend) => sum + buildFriendReport(source, friend.id, range).amountOwedToMe, 0));
+  const iOweFriends = roundCurrency(source.friends.filter((friend) => !friend.is_archived).reduce((sum, friend) => sum + buildFriendReport(source, friend.id, range).amountIOwe, 0));
   const netBalance = roundCurrency(friendsOweMe - iOweFriends);
   return {
     personalSpending,
@@ -74,16 +67,18 @@ export function buildFinancialSummary(source: ExportSourceData, range: ExportDat
 export function buildFriendReport(source: ExportSourceData, friendId: string, range: ExportDateRange): FriendReport {
   const friend = source.friends.find((item) => item.id === friendId);
   const parts = source.expenseParticipants.filter((part) => part.friend_id === friendId);
-  const expenses = source.expenses.filter((expense) => parts.some((part) => part.expense_id === expense.id) && dateInRange(expense.expense_date, range));
+  const expenses = source.expenses.filter((expense) =>
+    (parts.some((part) => part.expense_id === expense.id) || paidBy(expense, friendId) > 0)
+    && dateInRange(expense.expense_date, range));
   const repayments = source.repayments.filter((repayment) => repayment.friend_id === friendId && dateInRange(repayment.repayment_date, range));
   const received = roundCurrency(repayments.filter((repayment) => repayment.direction !== 'to_friend').reduce((sum, repayment) => sum + repayment.amount, 0));
   const toFriend = roundCurrency(repayments.filter((repayment) => repayment.direction === 'to_friend').reduce((sum, repayment) => sum + repayment.amount, 0));
   const myShare = roundCurrency(expenses.reduce((sum, expense) => sum + expense.owner_share, 0));
   const friendShare = roundCurrency(expenses.reduce((sum, expense) => sum + (parts.find((part) => part.expense_id === expense.id)?.share_amount || 0), 0));
-  const totalPaidByMe = roundCurrency(expenses.reduce((sum, expense) => sum + (payerType(expense) === 'friend' ? 0 : paidBy(expense, 'owner')), 0));
+  const totalPaidByMe = roundCurrency(expenses.reduce((sum, expense) => sum + paidBy(expense, 'owner'), 0));
   const totalPaidByFriend = roundCurrency(expenses.reduce((sum, expense) => sum + paidBy(expense, friendId), 0));
-  const owedBeforeRepayment = roundCurrency(expenses.reduce((sum, expense) => sum + initialOwed(expense, parts.find((part) => part.expense_id === expense.id)?.share_amount || 0, friendId), 0));
-  const payableBeforeRepayment = roundCurrency(expenses.reduce((sum, expense) => sum + initialPayable(expense, friendId), 0));
+  const owedBeforeRepayment = roundCurrency(expenses.reduce((sum, expense) => sum + positionOf(source, expense, friendId).theyOwe, 0));
+  const payableBeforeRepayment = roundCurrency(expenses.reduce((sum, expense) => sum + positionOf(source, expense, friendId).iOwe, 0));
   const amountOwedToMe = roundCurrency(Math.max(0, owedBeforeRepayment - received));
   const creditAmount = roundCurrency(Math.max(0, received - owedBeforeRepayment));
   const amountIOwe = roundCurrency(Math.max(0, payableBeforeRepayment - toFriend) + creditAmount);

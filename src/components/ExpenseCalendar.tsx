@@ -42,7 +42,7 @@ export function ExpenseCalendar({
         <button
           type="button"
           onClick={() => shiftMonth(-1)}
-          className="size-9 rounded-full grid place-items-center hover:bg-[var(--color-surface-secondary)]"
+          className="size-11 rounded-full grid place-items-center hover:bg-[var(--color-surface-secondary)]"
           aria-label="Previous month"
         >
           <ChevronLeft size={18} />
@@ -54,7 +54,7 @@ export function ExpenseCalendar({
           type="button"
           onClick={() => shiftMonth(1)}
           disabled={!canGoNext}
-          className="size-9 rounded-full grid place-items-center hover:bg-[var(--color-surface-secondary)] disabled:opacity-30 disabled:hover:bg-transparent"
+          className="size-11 rounded-full grid place-items-center hover:bg-[var(--color-surface-secondary)] disabled:opacity-30 disabled:hover:bg-transparent"
           aria-label="Next month"
         >
           <ChevronRight size={18} />

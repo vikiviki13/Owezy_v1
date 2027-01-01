@@ -1,8 +1,8 @@
 # BUGS AND ISSUES TRACKER
 
 **Project:** Owezy — Friend Expense Tracker  
-**Last Updated:** 2024-01-XX  
-**Status:** All critical bugs resolved
+**Last Updated:** 2026-12-28 (superseded — see `qa-reports/`)  
+**Status:** Historical. Current verified status is in `qa-reports/BUG-REPORT.md` and `qa-reports/FINAL-QA-REPORT.md`.
 
 ---
 

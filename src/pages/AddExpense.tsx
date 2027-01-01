@@ -9,6 +9,7 @@ import { ExpenseCategory, ExpensePayerType, SplitMode } from '../types';
 import { consumeExpenseContactHandoff, createContactImportDraft, pickDeviceContacts, saveContactImportDraft } from '../lib/contactImport';
 import { useSecurity } from '../components/SecurityContext';
 import { buildExpenseWhatsAppMessage, expenseDateError, expenseDateLabel, shiftIsoDate } from '../lib/expenseDraft';
+import { expenseFriendPosition } from '../lib/balanceMath';
 import { shareToWhatsApp } from '../lib/share';
 import { BottomSheet } from '../components/BottomSheet';
 import { ExpenseCalendar } from '../components/ExpenseCalendar';
@@ -125,7 +126,7 @@ export function AddExpense() {
     }
   }
 
-  const totalNum = parseFloat(total) || 0;
+  const totalNum = roundCurrency(parseFloat(total) || 0);
   const participantCount = selected.length + (includeOwner ? 1 : 0);
 
   const equalShares = useMemo(() => {
@@ -143,15 +144,17 @@ export function AddExpense() {
 
   const ownerShareEqual = includeOwner ? roundCurrency(totalNum - selected.reduce((s, id) => s + (equalShares[id] || 0), 0)) : 0;
 
-  const customTotal = selected.reduce((s, id) => s + (parseFloat(customShares[id]) || 0), 0);
-  const ownerCustom = parseFloat(customShares['__owner__']) || 0;
+  // Compare the same rounded per-share values that will be persisted, so the
+  // split can neither overshoot the total by paise nor reject a full bill.
+  const customTotal = selected.reduce((s, id) => s + roundCurrency(parseFloat(customShares[id]) || 0), 0);
+  const ownerCustom = roundCurrency(parseFloat(customShares['__owner__']) || 0);
   const customAssigned = roundCurrency(customTotal + ownerCustom);
   const customDiff = roundCurrency(totalNum - customAssigned);
 
   function save() {
     const participants = audience === 'self' ? [] : selected.map((id) => ({
       friend_id: id,
-      share_amount: splitMode === 'equal' ? equalShares[id] || 0 : parseFloat(customShares[id]) || 0,
+      share_amount: splitMode === 'equal' ? equalShares[id] || 0 : roundCurrency(parseFloat(customShares[id]) || 0),
     }));
     const ownerShare = audience === 'self' ? totalNum : splitMode === 'equal' ? ownerShareEqual : ownerCustom;
 
@@ -192,16 +195,25 @@ export function AddExpense() {
       const messages = participants.flatMap((participant) => {
         const friend = friends.find((candidate) => candidate.id === participant.friend_id);
         if (!friend) return [];
+        // Only message friends who actually owe the owner for this expense,
+        // for the amount they owe. The old message always claimed "I paid
+        // <share>" even when the friend paid or split the payment.
+        const position = expenseFriendPosition(
+          { total_amount: totalNum, owner_share: ownerShare, payment_contributions: paymentContributions },
+          participants,
+          friend.id,
+        );
+        if (position.theyOwe <= 0) return [];
         const pendingBalance = calculateFriendBalance(friend.id).pending;
         return [{
           friendId: friend.id,
           friendName: friend.nickname?.trim() || friend.name,
-          amount: participant.share_amount,
+          amount: position.theyOwe,
           pendingBalance,
           phone: friend.whatsapp_number || friend.whatsapp_e164 || friend.phone || friend.phone_number,
           text: buildExpenseWhatsAppMessage({
             friend,
-            amount: participant.share_amount,
+            amount: position.theyOwe,
             reason,
             description: purpose.trim() || undefined,
             category,
@@ -225,7 +237,7 @@ export function AddExpense() {
   }
 
   const canProceedStep1 = true;
-  const canSave = totalNum > 0 && (audience === 'self' || splitMode === 'equal' || customDiff === 0);
+  const canSave = totalNum > 0 && (audience === 'self' || (selected.length > 0 && (splitMode === 'equal' || customDiff === 0)));
 
   if (savedExpense) {
     return (
@@ -273,7 +285,7 @@ export function AddExpense() {
   return (
     <div className="px-4 pt-6 pb-8 safe-top min-h-screen">
       <div className="flex items-center gap-3 mb-6">
-        <button onClick={() => (step === 1 ? navigate(-1) : setStep(1))} className="w-9 h-9 rounded-full bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-center" aria-label="Go back">
+        <button onClick={() => (step === 1 ? navigate(-1) : setStep(1))} className="w-11 h-11 rounded-full bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-center" aria-label="Go back">
           <ArrowLeft size={18} />
         </button>
         <h1 className="font-semibold text-lg">Add Expense</h1>
@@ -294,7 +306,7 @@ export function AddExpense() {
           {audience === 'friends' && <>
           <div className="relative mb-3">
             <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--color-text-muted)]" />
-            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search friends" className="input !pl-9" />
+            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search friends" aria-label="Search friends" className="input !pl-9" />
           </div>
 
           {selected.length > 0 && (

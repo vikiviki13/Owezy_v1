@@ -6,8 +6,8 @@ function amount(value: number, currency: string) {
 }
 
 function friendBalance(bundle: ExportBundle, friend: ExportBundle['friends'][number]) {
-  if (friend.amountIOwe > 0) return `You owe ${amount(friend.amountIOwe, bundle.currency)}`;
-  if (friend.amountOwedToMe > 0) return `Owes you ${amount(friend.amountOwedToMe, bundle.currency)}`;
+  if (friend.netBalance < 0) return `You owe ${amount(Math.abs(friend.netBalance), bundle.currency)}`;
+  if (friend.netBalance > 0) return `Owes you ${amount(friend.netBalance, bundle.currency)}`;
   return 'Settled';
 }
 
@@ -19,7 +19,30 @@ export async function bundleToPdf(bundle: ExportBundle): Promise<Uint8Array> {
   let y = 800;
   const ensure = (height = 18) => { if (y < 50 + height) { page = pdf.addPage([595.28, 841.89]); y = 800; } };
   const text = (value: string, size = 10, strong = false, color = rgb(0.12, 0.14, 0.18)) => {
-    ensure(size + 6); page.drawText(value.slice(0, 120), { x: 42, y, size, font: strong ? bold : font, color }); y -= size + 7;
+    // Helvetica (WinAnsi) cannot encode emoji/rupee signs; strip anything it
+    // cannot draw instead of crashing the export, then wrap to page width
+    // instead of truncating long titles/notes at an arbitrary length.
+    const safe = value.replace(/[^\x20-\x7E\xA0-\xFF]/g, '').replace(/\s+/g, ' ').trim() || '-';
+    const activeFont = strong ? bold : font;
+    const maxWidth = 595.28 - 84;
+    const words = safe.split(' ');
+    let line = '';
+    const lines: string[] = [];
+    for (const word of words) {
+      const candidate = line ? `${line} ${word}` : word;
+      if (activeFont.widthOfTextAtSize(candidate, size) > maxWidth && line) {
+        lines.push(line);
+        line = word;
+      } else {
+        line = candidate;
+      }
+    }
+    if (line) lines.push(line);
+    for (const wrapped of lines) {
+      ensure(size + 6);
+      page.drawText(wrapped, { x: 42, y, size, font: activeFont, color });
+      y -= size + 7;
+    }
   };
   const section = (value: string) => { y -= 8; text(value, 13, true, rgb(0.08, 0.38, 0.31)); y -= 2; };
   const s = bundle.summary;

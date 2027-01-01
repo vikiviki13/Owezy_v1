@@ -7,13 +7,13 @@ import { useSecurity } from '../../components/SecurityContext';
 import { RequireReauthentication } from '../../components/security/RequireReauthentication';
 import { getStorageSummary } from '../../lib/db';
 import { clearContactImportDraft } from '../../lib/contactImport';
-import { getInstallPrompt, isStandalone, subscribeInstallPrompt } from '../../lib/install';
+import { clearInstallPrompt, getInstallPrompt, isStandalone, subscribeInstallPrompt } from '../../lib/install';
+import { dateToIso } from '../../lib/expenseDraft';
 import { recordVerifiedExport } from '../../lib/securityService';
 import { todayDate } from '../../lib/utils';
 import { bundleToCsv, downloadText } from '../../lib/export/csvExport';
 import { downloadJson } from '../../lib/export/jsonExport';
 import { buildExportBundle } from '../../lib/export/financialSummary';
-import { downloadPdf } from '../../lib/export/pdfExport';
 import type { ExportDateRange, ExportRangePreset } from '../../lib/export/exportTypes';
 
 export function NotificationSettings() {
@@ -74,7 +74,7 @@ export function PrivacySettings() {
     ['Photos / Files', 'Used only for receipt attachments you select.', 'Not Requested' as PermissionStateLabel],
     ['Notifications', 'Used for reminders you enable.', notificationState],
   ];
-  return <SettingsPage title="Privacy" description="Permissions are requested only when a feature needs them. Tab does not request unnecessary access during onboarding."><SettingsSection title="App Permissions">{permissions.map(([title, why, state]) => <div key={title} className="px-4 py-4"><div className="flex items-center gap-3"><div className="flex-1"><p className="font-semibold text-sm">{title}</p><p className="text-xs leading-5 text-[var(--color-text-muted)] mt-1">{why}</p></div><span className={`text-xs font-semibold ${state === 'Allowed' ? 'text-[var(--color-success)]' : state === 'Not Allowed' ? 'text-[var(--color-error)]' : 'text-[var(--color-text-muted)]'}`}>{state}</span></div><button onClick={() => toast(title === 'Notifications' ? 'Use your browser site settings to manage this permission' : `Tab will explain why ${title.toLowerCase()} is needed before requesting it`)} className="text-sm font-semibold text-[var(--color-primary)] mt-2 min-h-9">Manage Permission</button></div>)}</SettingsSection></SettingsPage>;
+  return <SettingsPage title="Privacy" description="Permissions are requested only when a feature needs them. Owezy does not request unnecessary access during onboarding."><SettingsSection title="App Permissions">{permissions.map(([title, why, state]) => <div key={title} className="px-4 py-4"><div className="flex items-center gap-3"><div className="flex-1"><p className="font-semibold text-sm">{title}</p><p className="text-xs leading-5 text-[var(--color-text-muted)] mt-1">{why}</p></div><span className={`text-xs font-semibold ${state === 'Allowed' ? 'text-[var(--color-success)]' : state === 'Not Allowed' ? 'text-[var(--color-error)]' : 'text-[var(--color-text-muted)]'}`}>{state}</span></div><button onClick={() => toast(title === 'Notifications' ? 'Use your browser site settings to manage this permission' : `Owezy will explain why ${title.toLowerCase()} is needed before requesting it`)} className="text-sm font-semibold text-[var(--color-primary)] mt-2 min-h-9">Manage Permission</button></div>)}</SettingsSection></SettingsPage>;
 }
 
 export function DataStorageSettings() {
@@ -88,7 +88,7 @@ export function DataStorageSettings() {
   }
   return <SettingsPage title="Data & Storage" description="See what is stored on this device and safely manage temporary files.">
     <div className="grid grid-cols-2 gap-3 mb-7"><InfoCard icon={Database} label="Stored Receipts" value={`${summary.receiptCount} receipts`} /><InfoCard icon={HardDrive} label="Storage Used" value={size} /></div>
-    <SettingsSection title="Attachments"><button onClick={() => toast(summary.receiptCount ? 'Attachment manager opened' : 'No stored attachments to manage')} className="w-full min-h-14 px-4 flex items-center gap-3 text-left"><Download size={18} /><span className="flex-1 font-medium text-sm">Manage Attachments</span><ChevronRight size={17} className="text-[var(--color-text-muted)]" /></button></SettingsSection>
+    <SettingsSection title="Attachments"><button onClick={() => toast(summary.receiptCount ? 'Attachments are included in your full backup export' : 'No stored attachments to manage')} className="w-full min-h-14 px-4 flex items-center gap-3 text-left"><Download size={18} /><span className="flex-1 font-medium text-sm">Manage Attachments</span><ChevronRight size={17} className="text-[var(--color-text-muted)]" /></button></SettingsSection>
     <SettingsSection title="Cache"><button onClick={clearCache} className="w-full min-h-14 px-4 flex items-center gap-3 text-left"><Trash2 size={18} /><span className="flex-1"><span className="block font-medium text-sm">Clear Cached Data</span><span className="block text-xs text-[var(--color-text-muted)] mt-1">Removes temporary app files only</span></span></button></SettingsSection>
     <div className="rounded-2xl bg-[var(--color-surface-secondary)] p-4 text-xs leading-5 text-[var(--color-text-secondary)]"><strong className="text-[var(--color-text-primary)]">Cache is not user data.</strong> Clearing cache never deletes friends, expenses, repayments, groups, or account information.</div>
   </SettingsPage>;
@@ -112,14 +112,14 @@ export function ExportDataSettings() {
     if (scope === 'today') return { from: today, to: today, label: 'Today' };
     if (scope === 'this_week') {
       const start = new Date(date); start.setDate(date.getDate() - date.getDay());
-      const startText = start.toISOString().slice(0, 10);
-      return { from: startText, to: today, label: 'This week' };
+      return { from: dateToIso(start), to: today, label: 'This week' };
     }
     if (scope === 'this_month') return { from: `${today.slice(0, 7)}-01`, to: today, label: 'This month' };
     if (scope === 'last_month') {
-      const last = new Date(date.getFullYear(), date.getMonth() - 1, 1);
-      const lastFrom = last.toISOString().slice(0, 10);
-      const lastTo = new Date(date.getFullYear(), date.getMonth(), 0).toISOString().slice(0, 10);
+      // Local calendar dates: toISOString() shifts to the previous day in
+      // UTC+ timezones (IST), which exported the wrong month boundary.
+      const lastFrom = dateToIso(new Date(date.getFullYear(), date.getMonth() - 1, 1, 12));
+      const lastTo = dateToIso(new Date(date.getFullYear(), date.getMonth(), 0, 12));
       return { from: lastFrom, to: lastTo, label: 'Last month' };
     }
     return { from, to, label: `${from} – ${to}` };
@@ -134,7 +134,7 @@ export function ExportDataSettings() {
       if (!bundle.summary.expenseCount && !bundle.summary.repaymentCount && format !== 'json') { toast('No financial activity found for this date range'); return; }
       const suffix = range.from === '0000-01-01' ? today : `${range.from}-to-${range.to}`;
       if (format === 'json') downloadJson(`owezy-backup-${suffix}.json`, bundle);
-      else if (format === 'pdf') await downloadPdf(`owezy-statement-${suffix}.pdf`, bundle);
+      else if (format === 'pdf') { const { downloadPdf } = await import('../../lib/export/pdfExport'); await downloadPdf(`owezy-statement-${suffix}.pdf`, bundle); }
       else downloadText(`owezy-report-${suffix}.csv`, bundleToCsv(bundle), 'text/csv;charset=utf-8');
       toast('Your export is ready');
     } catch { toast('Could not generate this export'); }
@@ -161,6 +161,6 @@ export function InstallAppSettings() {
   const toast = useToast();
   useEffect(() => subscribeInstallPrompt(() => render((value) => value + 1)), []);
   const installed = isStandalone(); const supported = Boolean(getInstallPrompt());
-  async function install() { const prompt = getInstallPrompt(); if (!prompt) return; await prompt.prompt(); const result = await prompt.userChoice; toast(result.outcome === 'accepted' ? 'App installed' : 'Installation cancelled'); }
-  return <SettingsPage title="Install App"><div className="rounded-3xl bg-[var(--color-surface)] border border-[var(--color-border)] p-6 text-center mt-4"><span className="w-16 h-16 rounded-2xl bg-[var(--color-primary-soft)] text-[var(--color-primary)] flex items-center justify-center mx-auto"><Smartphone size={30} /></span><h2 className="text-xl font-bold mt-5">Install Tab</h2><p className="text-sm leading-6 text-[var(--color-text-secondary)] mt-2">Install this app on your device for quicker access.</p>{installed ? <div className="mt-6 min-h-12 flex items-center justify-center gap-2 rounded-xl bg-[var(--color-primary-soft)] text-[var(--color-primary)] font-semibold"><Check size={18} /> App Installed</div> : supported ? <button onClick={install} className="mt-6 w-full min-h-12 rounded-xl bg-[var(--color-primary)] text-white font-semibold">Install</button> : <p className="mt-6 text-xs leading-5 text-[var(--color-text-muted)]">Installation isn't available in this browser right now. On iPhone or iPad, use Share → Add to Home Screen.</p>}</div></SettingsPage>;
+  async function install() { const prompt = getInstallPrompt(); if (!prompt) return; await prompt.prompt(); const result = await prompt.userChoice; clearInstallPrompt(); toast(result.outcome === 'accepted' ? 'App installed' : 'Installation cancelled'); }
+  return <SettingsPage title="Install App"><div className="rounded-3xl bg-[var(--color-surface)] border border-[var(--color-border)] p-6 text-center mt-4"><span className="w-16 h-16 rounded-2xl bg-[var(--color-primary-soft)] text-[var(--color-primary)] flex items-center justify-center mx-auto"><Smartphone size={30} /></span><h2 className="text-xl font-bold mt-5">Install Owezy</h2><p className="text-sm leading-6 text-[var(--color-text-secondary)] mt-2">Install this app on your device for quicker access.</p>{installed ? <div className="mt-6 min-h-12 flex items-center justify-center gap-2 rounded-xl bg-[var(--color-primary-soft)] text-[var(--color-primary)] font-semibold"><Check size={18} /> App Installed</div> : supported ? <button onClick={install} className="mt-6 w-full min-h-12 rounded-xl bg-[var(--color-primary)] text-white font-semibold">Install</button> : <p className="mt-6 text-xs leading-5 text-[var(--color-text-muted)]">Installation isn't available in this browser right now. On iPhone or iPad, use Share → Add to Home Screen.</p>}</div></SettingsPage>;
 }
